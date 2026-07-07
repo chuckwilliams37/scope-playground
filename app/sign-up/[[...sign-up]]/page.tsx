@@ -13,7 +13,16 @@ export default function SignUpPage() {
             Start building client-safe proposal snapshots.
           </p>
         </div>
-        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
+        {process.env.NEXT_PUBLIC_E2E_AUTH_STUB === "true" ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm" data-testid="auth-stub">
+            <p className="text-sm font-medium text-slate-600">E2E auth stub</p>
+            <a className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white" href="/">
+              Start shaping scope
+            </a>
+          </div>
+        ) : (
+          <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
+        )}
       </div>
     </main>
   );

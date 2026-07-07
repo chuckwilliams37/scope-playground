@@ -13,7 +13,16 @@ export default function SignInPage() {
             Continue to your proposal workspace.
           </p>
         </div>
-        <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" />
+        {process.env.NEXT_PUBLIC_E2E_AUTH_STUB === "true" ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm" data-testid="auth-stub">
+            <p className="text-sm font-medium text-slate-600">E2E auth stub</p>
+            <a className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white" href="/">
+              Continue to workspace
+            </a>
+          </div>
+        ) : (
+          <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" />
+        )}
       </div>
     </main>
   );

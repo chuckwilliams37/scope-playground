@@ -143,14 +143,67 @@
         "id": "3",
         "title": "Implement project and projectStories CRUD",
         "description": "Add projects table, migrate flat stories, build list/detail routes with risk and tags.",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "2"
         ],
         "priority": "high",
         "details": "Files: convex/projects.ts, convex/projectStories.ts, app/(authed)/projects/page.tsx, app/(authed)/projects/[id]/page.tsx. Story points: 28.",
         "testStrategy": "CRUD project under org; add story with acceptance criteria, points, risk, tags; list scoped to org.",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Schema: projects and projectStories",
+            "description": "Add projects/projectStories tables with org/project indexes.",
+            "details": "Add projects/projectStories tables with org/project indexes.",
+            "status": "in-progress",
+            "dependencies": [],
+            "parentTaskId": 3,
+            "updatedAt": "2026-07-07T03:01:56.793Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Project CRUD functions",
+            "description": "convex/projects.ts org-scoped CRUD.",
+            "details": "convex/projects.ts org-scoped CRUD.",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3,
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Project story CRUD functions",
+            "description": "convex/projectStories.ts CRUD with persona/context/risk/tags.",
+            "details": "convex/projectStories.ts CRUD with persona/context/risk/tags.",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3,
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Project list route",
+            "description": "app/(authed)/projects/page.tsx create/list projects.",
+            "details": "app/(authed)/projects/page.tsx create/list projects.",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3,
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Project detail route",
+            "description": "app/(authed)/projects/[id]/page.tsx story list/form shell reusing Tailwind patterns.",
+            "details": "app/(authed)/projects/[id]/page.tsx story list/form shell reusing Tailwind patterns.",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3,
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-07-07T03:01:56.793Z"
       },
       {
         "id": "4",
@@ -238,10 +291,11 @@
         "dependencies": [
           "6"
         ],
-        "priority": "low",
-        "details": "Files: lib/payments/stripe.ts, app/api/webhooks/stripe/route.ts, components/DepositButton.tsx. Story points: 8.",
+        "priority": "medium",
+        "details": "Files: lib/payments/stripe.ts, app/api/webhooks/stripe/route.ts, components/DepositButton.tsx. Story points: 8. Superseded/expanded by Task 17 for production billing readiness; keep this as deposit-specific implementation slice.",
         "testStrategy": "Stripe test mode checkout completes; webhook marks snapshot depositPaid.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:11:58Z"
       },
       {
         "id": "11",
@@ -267,13 +321,81 @@
         "details": "Files: docs/README.md, README.md, .env.example. Story points: 3.",
         "testStrategy": "All doc links resolve; README covers Convex dev, Clerk, deploy steps.",
         "subtasks": []
+      },
+      {
+        "id": "13",
+        "title": "GitHub Actions quality and security gates",
+        "description": "Add commit/PR GitHub Actions for dependency install, typecheck, lint, unit tests, build, secret scan, dependency audit, and CodeQL/security checks.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Files: .github/workflows/ci.yml, .github/workflows/security.yml, package.json scripts. Gates: pnpm install --frozen-lockfile, convex codegen, tsc, lint, jest, build, npm/pnpm audit as non-blocking or configured, gitleaks/secret scan, CodeQL. Must be safe for commits and PRs.",
+        "testStrategy": "Run local equivalents: pnpm install --frozen-lockfile, pnpm run typecheck, pnpm run lint, pnpm run test --runInBand, pnpm run build. Validate workflow YAML syntax and no secrets checked in.",
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:34:28.289Z"
+      },
+      {
+        "id": "14",
+        "title": "Automated test suite and Playwright E2E harness",
+        "description": "Install/configure Playwright and standardize unit, integration, E2E, and smoke scripts that match stack preferences.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Files: playwright.config.ts, tests/e2e/*.spec.ts, package.json scripts, test docs. Include desktop/mobile projects, trace on failure, webServer using Next app, no committed reports. Cover auth-public routes, marketing funnel, project creation, story creation, estimate value moment, and share read-only path as features land.",
+        "testStrategy": "Strict TDD: create failing E2E first, run to observe RED, implement minimal UI/testability hooks, then verify GREEN with pnpm run test:e2e. Unit tests still pass.",
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:34:30.691Z"
+      },
+      {
+        "id": "15",
+        "title": "Three-click new-user value moment workflow",
+        "description": "Update onboarding/workflow tests and UI so a new user reaches the core value moment in three clicks or fewer.",
+        "status": "pending",
+        "dependencies": [
+          "5",
+          "14"
+        ],
+        "priority": "high",
+        "details": "Define value moment as: choose/create project, add/select starter scope, see priced estimate/scenario insight. Add route/test instrumentation for first-run guided flow, empty states, one-primary-action UI, and Playwright test proving <=3 primary clicks from entry to value.",
+        "testStrategy": "Playwright run-through counts primary clicks from first authenticated landing page to visible estimate/value insight; must pass desktop and mobile without console errors.",
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:11:58Z"
+      },
+      {
+        "id": "16",
+        "title": "Onboarding flow and marketing funnel page",
+        "description": "Craft public marketing/funnel page and post-signup onboarding that explains the outcome, reduces cognitive load, and routes users into the value moment.",
+        "status": "pending",
+        "dependencies": [
+          "14"
+        ],
+        "priority": "high",
+        "details": "Files: app/page.tsx or marketing route, app/(authed) onboarding route/components, copy/tests. Funnel must answer: who it is for, painful before-state, promised outcome, proof/trust, how it works, CTA. Onboarding must include empty states, progress, and one clear next action.",
+        "testStrategy": "Playwright UX flow covers funnel CTA, sign-up/sign-in paths, onboarding empty state, and no dead ends. Persona score busy owner/UX reviewer/security reviewer >=90%.",
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:11:58Z"
+      },
+      {
+        "id": "17",
+        "title": "Stripe billing and subscription/deposit integration",
+        "description": "Expand existing optional Stripe deposit task into production billing readiness: checkout, webhook, customer/org mapping, pricing page CTA, and test-mode proof.",
+        "status": "pending",
+        "dependencies": [
+          "6",
+          "16"
+        ],
+        "priority": "medium",
+        "details": "Integrate Stripe if not already complete. Files: lib/payments/stripe.ts, app/api/stripe/checkout/route.ts, app/api/webhooks/stripe/route.ts, convex billing fields/functions, pricing/funnel components. Support deposit checkout for proposals and leave room for subscription plans. Never expose secrets.",
+        "testStrategy": "Use Stripe test mode; verify checkout session creation, webhook signature handling, idempotent event processing, and UI state after payment. Unit-test webhook parser/handlers where possible.",
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:11:58Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T03:00:43.617Z",
-      "taskCount": 12,
-      "completedCount": 2,
+      "lastModified": "2026-07-07T03:34:30.691Z",
+      "taskCount": 17,
+      "completedCount": 4,
       "tags": [
         "master"
       ]

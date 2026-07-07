@@ -6,7 +6,7 @@
     "dev": "concurrently \"next dev\" \"convex dev\"",
     "build": "convex codegen && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "parity": "ts-node --project tools/tsconfig.json tools/parity/check-parity.ts",
     "parity:check": "ts-node --project tools/tsconfig.json tools/parity/check-parity.ts --mode check --json data/stories.json",
     "parity:pull": "ts-node --project tools/tsconfig.json tools/parity/check-parity.ts --mode pull --json data/stories.json",
@@ -18,7 +18,12 @@
     "test:watch": "jest --watch",
     "delta:dry": "ts-node --project tools/tsconfig.json tools/resolve-delta/run.ts",
     "delta:apply": "APPLY=true ts-node --project tools/tsconfig.json tools/resolve-delta/run.ts",
-    "delta:revert": "ts-node --project tools/tsconfig.json tools/resolve-delta/revert.ts"
+    "delta:revert": "ts-node --project tools/tsconfig.json tools/resolve-delta/revert.ts",
+    "typecheck": "convex codegen && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test --runInBand && CI=1 pnpm run test:e2e && pnpm run build:ci",
+    "build:ci": "cross-env NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret pnpm run build"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.5.13",
@@ -27,17 +32,17 @@
     "@dnd-kit/utilities": "^3.2.2",
     "framer-motion": "^12.23.21",
     "html2canvas": "^1.4.1",
-    "jspdf": "^3.0.3",
+    "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.2",
     "nanoid": "^3.3.8",
-    "next": "^15.5.9",
+    "next": "^16.2.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "stripe": "^14.25.0",
-    "vercel": "^48.1.6"
+    "stripe": "^14.25.0"
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
+    "@playwright/test": "^1.61.1",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.19.17",
     "@types/prop-types": "^15.7.15",
@@ -49,13 +54,14 @@
     "cross-env": "^7.0.3",
     "dotenv": "^16.4.5",
     "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.4",
+    "eslint-config-next": "^15.5.9",
     "jest": "^29.7.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2",
+    "vercel": "^54.21.0",
     "zod": "^3.22.4"
   }
 }
