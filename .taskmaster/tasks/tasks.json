@@ -241,14 +241,15 @@
         "id": "6",
         "title": "Implement immutable snapshots and public share page",
         "description": "Add snapshots table, create flow from estimator, read-only /share/[snapshotId] route.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "5"
         ],
         "priority": "high",
         "details": "Files: convex/snapshots.ts, app/share/[snapshotId]/page.tsx. Deprecate /shared/[slug] CRUD. Story points: 18.",
         "testStrategy": "Create snapshot; open share URL without auth; confirm no mutations; payload matches frozen state.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:57:09.352Z"
       },
       {
         "id": "7",
@@ -399,9 +400,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T03:52:05.645Z",
+      "lastModified": "2026-07-07T03:57:09.352Z",
       "taskCount": 17,
-      "completedCount": 7,
+      "completedCount": 8,
       "tags": [
         "master"
       ]

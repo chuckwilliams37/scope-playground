@@ -1,4 +1,4 @@
-import { computeEstimate, type CostLine, type EstimateInput, type EstimateResult } from "@/convex/lib/estimator";
+import { computeEstimate, type CostLine, type EstimateInput, type EstimateResult } from "../../convex/lib/estimator";
 
 export type ScenarioKey = "A" | "B" | "C";
 

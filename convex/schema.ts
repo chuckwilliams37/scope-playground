@@ -142,6 +142,22 @@ export default defineSchema({
   .index("by_org_model", ["orgId", "model"])
   .index("by_org_default", ["orgId", "isDefault"]),
 
+  snapshots: defineTable({
+    projectId: v.id("projects"),
+    orgId: v.id("organizations"),
+    slug: v.string(),
+    name: v.string(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    payload: v.string(),
+    payloadHash: v.string(),
+    isPublic: v.boolean(),
+    expiresAt: v.optional(v.number()),
+  })
+  .index("by_slug", ["slug"])
+  .index("by_project", ["projectId"])
+  .index("by_org", ["orgId"]),
+
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({
     name: v.string(),
