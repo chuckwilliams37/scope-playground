@@ -213,14 +213,15 @@
         "id": "4",
         "title": "Add cost lines and estimation profiles",
         "description": "Implement costLines CRUD and POINTS/TM/REVSHARE estimationProfiles with computeEstimate().",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "3"
         ],
         "priority": "high",
         "details": "Files: convex/costLines.ts, convex/estimationProfiles.ts, convex/lib/estimator.ts, components/CostLineEditor.tsx. Story points: 26.",
         "testStrategy": "Seed profiles from SEED_DATA.json; verify POINTS $350/pt, T&M $55/hr 8hrs/pt, REVSHARE floor/cap math.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:48:45.261Z"
       },
       {
         "id": "5",
@@ -397,9 +398,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T03:40:46.012Z",
+      "lastModified": "2026-07-07T03:48:45.261Z",
       "taskCount": 17,
-      "completedCount": 5,
+      "completedCount": 6,
       "tags": [
         "master"
       ]

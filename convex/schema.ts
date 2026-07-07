@@ -97,6 +97,51 @@ export default defineSchema({
   .index("by_project_status", ["projectId", "status"])
   .index("by_project_sort", ["projectId", "sortOrder"]),
 
+  costLines: defineTable({
+    orgId: v.id("organizations"),
+    projectId: v.id("projects"),
+    type: v.string(), // "fixed", "hourly", "license", "contingency"
+    label: v.string(),
+    amount: v.number(),
+    unit: v.optional(v.string()),
+    hours: v.optional(v.number()),
+    rate: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+  .index("by_org", ["orgId"])
+  .index("by_project", ["projectId"])
+  .index("by_project_type", ["projectId", "type"]),
+
+  estimationProfiles: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    model: v.string(), // "POINTS", "TM", "REVSHARE"
+    description: v.optional(v.string()),
+    isDefault: v.boolean(),
+    params: v.union(
+      v.object({ dollarsPerPoint: v.number(), contingencyPct: v.number(), taxPct: v.number() }),
+      v.object({ hourlyRate: v.number(), hoursPerPoint: v.number(), contingencyPct: v.number(), taxPct: v.number() }),
+      v.object({
+        revSharePct: v.number(),
+        projectedMonthlyRevenue: v.number(),
+        floorAmount: v.number(),
+        capAmount: v.optional(v.number()),
+        termMonths: v.number(),
+        contingencyPct: v.number(),
+        taxPct: v.number(),
+      }),
+    ),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+  .index("by_org", ["orgId"])
+  .index("by_org_model", ["orgId", "model"])
+  .index("by_org_default", ["orgId", "isDefault"]),
+
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({
     name: v.string(),

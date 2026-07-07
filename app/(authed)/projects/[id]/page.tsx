@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useOrgContext } from "@/components/OrgSwitcher";
+import { CostLineEditor } from "@/components/CostLineEditor";
 
 type StoryRow = {
   _id: string;
@@ -115,6 +116,8 @@ export default function ProjectDetailPage() {
           </div>
         </div>
       </section>
+
+      <CostLineEditor orgId={activeOrgId} projectId={projectId} stories={activeStories} />
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px]">
         <div className="space-y-4">
