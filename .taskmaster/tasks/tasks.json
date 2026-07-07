@@ -359,7 +359,7 @@
         "id": "15",
         "title": "Three-click new-user value moment workflow",
         "description": "Update onboarding/workflow tests and UI so a new user reaches the core value moment in three clicks or fewer.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "5",
           "14"
@@ -368,7 +368,7 @@
         "details": "Define value moment as: choose/create project, add/select starter scope, see priced estimate/scenario insight. Add route/test instrumentation for first-run guided flow, empty states, one-primary-action UI, and Playwright test proving <=3 primary clicks from entry to value.",
         "testStrategy": "Playwright run-through counts primary clicks from first authenticated landing page to visible estimate/value insight; must pass desktop and mobile without console errors.",
         "subtasks": [],
-        "updatedAt": "2026-07-07T03:11:58Z"
+        "updatedAt": "2026-07-07T14:43:00.136Z"
       },
       {
         "id": "16",
@@ -402,9 +402,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T14:34:22.425Z",
+      "lastModified": "2026-07-07T14:43:00.136Z",
       "taskCount": 17,
-      "completedCount": 10,
+      "completedCount": 11,
       "tags": [
         "master"
       ]

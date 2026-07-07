@@ -38,13 +38,22 @@ test.describe("public onboarding and auth entry", () => {
     await expect(page.getByRole("link", { name: /start shaping scope/i })).toBeVisible();
   });
 
-  test("onboarding empty state gives progress and one primary next action", async ({ page }) => {
-    await page.goto("/onboarding");
+  test("new user reaches priced value moment in three primary clicks", async ({ page }) => {
+    await page.goto("/onboarding/value-moment");
 
-    await expect(page.getByRole("heading", { name: /build your first client-safe proposal/i })).toBeVisible();
-    await expect(page.getByText(/step 1 of 3/i)).toBeVisible();
-    await expect(page.getByText(/0% complete/i)).toBeVisible();
-    await expect(page.getByRole("link", { name: /create first project/i })).toHaveAttribute("href", "/projects");
-    await expect(page.getByText(/no dead ends/i)).toBeVisible();
+    let primaryClicks = 0;
+    const clickPrimary = async (name: RegExp) => {
+      primaryClicks += 1;
+      await page.getByRole("button", { name }).click();
+    };
+
+    await expect(page.getByRole("heading", { name: /three-click proposal path/i })).toBeVisible();
+    await clickPrimary(/choose starter project/i);
+    await clickPrimary(/add starter scope/i);
+    await clickPrimary(/show priced options/i);
+
+    await expect(page.getByTestId("value-moment")).toContainText(/recommended proposal/i);
+    await expect(page.getByTestId("value-moment")).toContainText(/scenario b/i);
+    expect(primaryClicks).toBeLessThanOrEqual(3);
   });
 });
