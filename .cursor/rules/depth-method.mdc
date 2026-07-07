@@ -1,0 +1,23 @@
+---
+description: DEPTH method for writing prompts — Define, Establish, Provide, Task breakdown, Human feedback loop
+alwaysApply: true
+---
+
+# DEPTH Method (Prompt Writing)
+
+Use DEPTH when crafting prompts for agents, sub-tasks, or multi-step work. Full reference: `docs/DEPTH_METHOD.md`
+
+**D — Define Multiple Perspectives** — Assign expert roles, not generic instructions.  
+*Instead of "fix the bug" → "You are a Convex backend engineer and a security reviewer. Collaborate to fix..."*
+
+**E — Establish Success Metrics** — Measurable done criteria.  
+*Instead of "make it work" → "All tests pass, args+returns validators on public Convex functions, FCP <2.5s"*
+
+**P — Provide Context Layers** — Audience, stack, history, constraints, file paths.  
+*Instead of "for this project" → "Next.js 15 + Convex, ludumvitae.cloud, reuse ValuesMatrix.tsx, client-safe ON by default"*
+
+**T — Task Breakdown** — Numbered steps, never one blob.  
+*Instead of "build auth" → "Step 1: Clerk middleware. Step 2: convex/lib/auth.ts. Step 3: protect mutations."*
+
+**H — Human Feedback Loop** — Self-score 1-10 on clarity, actionability, accuracy; improve below 8; flag UNCERTAIN claims.  
+*Never ship first draft of a prompt or deliverable without H pass.*

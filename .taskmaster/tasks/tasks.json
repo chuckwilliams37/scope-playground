@@ -1,0 +1,225 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Integrate Clerk auth + Convex identity",
+        "description": "Install @clerk/nextjs, add middleware, wire Convex getCurrentUser and user upsert on login.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Files: middleware.ts, app/layout.tsx, convex/auth.config.ts, convex/lib/auth.ts, .env.example. Story points: 10.",
+        "testStrategy": "Sign in via magic link; Convex mutation receives authenticated identity; unauthenticated mutations throw.",
+        "updatedAt": "2026-07-07T02:51:36.944Z",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Install Clerk package and protect authed routes",
+            "description": "Install @clerk/nextjs, add middleware.ts with Clerk middleware protecting /(authed) and future app routes. Acceptance: unauthenticated access to protected app routes redirects to /sign-in.",
+            "details": "Install @clerk/nextjs, add middleware.ts with Clerk middleware protecting /(authed) and future app routes. Acceptance: unauthenticated access to protected app routes redirects to /sign-in.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1,
+            "updatedAt": "2026-07-07T02:44:19.236Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Configure Convex Clerk JWT",
+            "description": "Add convex/auth.config.ts for Clerk JWT issuer configuration. Acceptance: Convex auth config is present and parameterized by CLERK_JWT_ISSUER_DOMAIN.",
+            "details": "Add convex/auth.config.ts for Clerk JWT issuer configuration. Acceptance: Convex auth config is present and parameterized by CLERK_JWT_ISSUER_DOMAIN.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:45:13.355Z"
+          },
+          {
+            "id": 3,
+            "title": "Add Convex getCurrentUser and user upsert",
+            "description": "Add convex/lib/auth.ts helper to read ctx.auth.getUserIdentity(), require auth for protected mutations, and upsert users by Clerk subject/email. Acceptance: first login path can create users row.",
+            "details": "Add convex/lib/auth.ts helper to read ctx.auth.getUserIdentity(), require auth for protected mutations, and upsert users by Clerk subject/email. Acceptance: first login path can create users row.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:46:25.229Z"
+          },
+          {
+            "id": 4,
+            "title": "Add Clerk provider and auth pages",
+            "description": "Wrap app in ClerkProvider/ConvexProviderWithClerk and add sign-in/sign-up routes. Acceptance: app has /sign-in and /sign-up pages and Convex receives Clerk auth token.",
+            "details": "Wrap app in ClerkProvider/ConvexProviderWithClerk and add sign-in/sign-up routes. Acceptance: app has /sign-in and /sign-up pages and Convex receives Clerk auth token.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:49:18.741Z"
+          },
+          {
+            "id": 5,
+            "title": "Document auth environment and setup",
+            "description": "Update .env.example and README/docs with required Clerk and Convex auth variables. Acceptance: all required keys documented without secrets.",
+            "details": "Update .env.example and README/docs with required Clerk and Convex auth variables. Acceptance: all required keys documented without secrets.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:51:36.944Z"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "Add organizations and orgMembers schema",
+        "description": "Create org tables with indexes and custom function wrappers for org-scoped access.",
+        "status": "pending",
+        "dependencies": [
+          "1"
+        ],
+        "priority": "high",
+        "details": "Files: convex/schema.ts, convex/organizations.ts, convex/lib/customFunctions.ts, components/OrgSwitcher.tsx. Story points: 16.",
+        "testStrategy": "Create org, invite member, verify cross-org data isolation on project query.",
+        "subtasks": []
+      },
+      {
+        "id": "3",
+        "title": "Implement project and projectStories CRUD",
+        "description": "Add projects table, migrate flat stories, build list/detail routes with risk and tags.",
+        "status": "pending",
+        "dependencies": [
+          "2"
+        ],
+        "priority": "high",
+        "details": "Files: convex/projects.ts, convex/projectStories.ts, app/(authed)/projects/page.tsx, app/(authed)/projects/[id]/page.tsx. Story points: 28.",
+        "testStrategy": "CRUD project under org; add story with acceptance criteria, points, risk, tags; list scoped to org.",
+        "subtasks": []
+      },
+      {
+        "id": "4",
+        "title": "Add cost lines and estimation profiles",
+        "description": "Implement costLines CRUD and POINTS/TM/REVSHARE estimationProfiles with computeEstimate().",
+        "status": "pending",
+        "dependencies": [
+          "3"
+        ],
+        "priority": "high",
+        "details": "Files: convex/costLines.ts, convex/estimationProfiles.ts, convex/lib/estimator.ts, components/CostLineEditor.tsx. Story points: 26.",
+        "testStrategy": "Seed profiles from SEED_DATA.json; verify POINTS $350/pt, T&M $55/hr 8hrs/pt, REVSHARE floor/cap math.",
+        "subtasks": []
+      },
+      {
+        "id": "5",
+        "title": "Build estimator page with scenario A/B/C compare",
+        "description": "Create /projects/[id]/estimate route with totals, profile switch, and side-by-side scenario compare.",
+        "status": "pending",
+        "dependencies": [
+          "4"
+        ],
+        "priority": "high",
+        "details": "Files: app/(authed)/projects/[id]/estimate/page.tsx, components/ScenarioCompare.tsx, lib/estimation/computeMetrics.ts. Story points: 22.",
+        "testStrategy": "Select stories per scenario; compare totals; contingency and tax lines visible.",
+        "subtasks": []
+      },
+      {
+        "id": "6",
+        "title": "Implement immutable snapshots and public share page",
+        "description": "Add snapshots table, create flow from estimator, read-only /share/[snapshotId] route.",
+        "status": "pending",
+        "dependencies": [
+          "5"
+        ],
+        "priority": "high",
+        "details": "Files: convex/snapshots.ts, app/share/[snapshotId]/page.tsx. Deprecate /shared/[slug] CRUD. Story points: 18.",
+        "testStrategy": "Create snapshot; open share URL without auth; confirm no mutations; payload matches frozen state.",
+        "subtasks": []
+      },
+      {
+        "id": "7",
+        "title": "Refactor exports to lib/export with snapshot context",
+        "description": "Move CSV to lib/export/csv.ts; extract PDF to lib/export/pdf.ts using jsPDF.",
+        "status": "pending",
+        "dependencies": [
+          "6"
+        ],
+        "priority": "medium",
+        "details": "Files: lib/export/csv.ts, lib/export/pdf.ts, app/api/export/pdf/route.ts. Story points: 10.",
+        "testStrategy": "Export 20+ story snapshot to PDF in <3s; CSV passes client-safe tests.",
+        "subtasks": []
+      },
+      {
+        "id": "8",
+        "title": "Split monolith page and hit perf budgets",
+        "description": "Extract app/page.tsx into route groups, dynamic imports, Lighthouse CI gate FCP<2.5s TTI<3s.",
+        "status": "pending",
+        "dependencies": [
+          "5"
+        ],
+        "priority": "high",
+        "details": "Files: app/(authed)/*, scripts/lighthouse-estimator.mjs, .github/workflows/ci.yml. Story points: 18.",
+        "testStrategy": "Lighthouse P75 on estimator route passes; Playwright happy path in CI.",
+        "subtasks": []
+      },
+      {
+        "id": "9",
+        "title": "Add Convex ESLint plugin and fix auth validators",
+        "description": "Enable @convex-dev/eslint-plugin; add args/returns validators to all public Convex functions.",
+        "status": "pending",
+        "dependencies": [
+          "1"
+        ],
+        "priority": "medium",
+        "details": "Files: eslint.config.mjs, all convex/*.ts. Story points: 8.",
+        "testStrategy": "npm run lint passes with zero Convex rule violations.",
+        "subtasks": []
+      },
+      {
+        "id": "10",
+        "title": "Stripe deposit checkout (optional v1)",
+        "description": "Isolate Stripe in lib/payments/stripe.ts with Checkout Session and webhook handler.",
+        "status": "pending",
+        "dependencies": [
+          "6"
+        ],
+        "priority": "low",
+        "details": "Files: lib/payments/stripe.ts, app/api/webhooks/stripe/route.ts, components/DepositButton.tsx. Story points: 8.",
+        "testStrategy": "Stripe test mode checkout completes; webhook marks snapshot depositPaid.",
+        "subtasks": []
+      },
+      {
+        "id": "11",
+        "title": "Vercel + Convex production deploy and domain",
+        "description": "Configure ludumvitae.cloud on Vercel, Convex prod deploy, env vars, smoke tests.",
+        "status": "pending",
+        "dependencies": [
+          "6",
+          "8"
+        ],
+        "priority": "high",
+        "details": "Follow planning/CHECKLIST_RELEASE.md. Story points: 5.",
+        "testStrategy": "Production URL loads; share link works; SSL valid; Clerk auth on prod domain.",
+        "subtasks": []
+      },
+      {
+        "id": "12",
+        "title": "Fix documentation drift and update README",
+        "description": "Repair broken links in docs/README.md; add v1 setup and planning/ references.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "low",
+        "details": "Files: docs/README.md, README.md, .env.example. Story points: 3.",
+        "testStrategy": "All doc links resolve; README covers Convex dev, Clerk, deploy steps.",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-07-07T02:51:36.945Z",
+      "taskCount": 12,
+      "completedCount": 1,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}

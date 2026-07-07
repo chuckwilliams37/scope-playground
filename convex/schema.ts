@@ -28,7 +28,8 @@ export default defineSchema({
     role: v.string(), // "admin", "pm", "client"
     clientId: v.optional(v.string()), // For client users
     clerkId: v.string() // Auth ID from Clerk
-  }),
+  })
+  .index("by_clerkId", ["clerkId"]),
 
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({

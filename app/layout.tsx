@@ -1,4 +1,6 @@
 import './globals.css';
+import { ClerkProvider } from '@clerk/nextjs';
+import { AuthProvisioner } from '@/components/AuthProvisioner';
 import { ConvexClientProvider } from '@/components/ConvexClientProvider';
 import { ClientSafeProvider } from '@/hooks/useClientSafe';
 import type { Metadata } from 'next';
@@ -16,11 +18,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <ConvexClientProvider>
-          <ClientSafeProvider>
-            {children}
-          </ClientSafeProvider>
-        </ConvexClientProvider>
+        <ClerkProvider>
+          <ConvexClientProvider>
+            <ClientSafeProvider>
+              <AuthProvisioner />
+              {children}
+            </ClientSafeProvider>
+          </ConvexClientProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

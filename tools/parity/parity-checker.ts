@@ -81,6 +81,10 @@ export class ParityChecker {
     return task.tags?.map((t) => t.name) || [];
   }
 
+  private getStoryKey(story: Story): string {
+    return story.id ?? story.title;
+  }
+
   /**
    * Map ClickUp status to canonical status
    */
@@ -109,8 +113,9 @@ export class ParityChecker {
   checkParity(jsonStories: Story[], clickupTasks: ClickUpTask[]): ParityReport {
     const diffs: ParityDiff[] = [];
 
-    // Build maps for efficient lookup
-    const jsonMap = new Map(jsonStories.map((s) => [s.id, s]));
+    // Build maps for efficient lookup. Story IDs are optional in imported JSON;
+    // use the title as the stable fallback, matching the schema contract.
+    const jsonMap = new Map(jsonStories.map((s) => [this.getStoryKey(s), s]));
     const clickupMap = new Map<string, ClickUpTask>();
 
     // Map ClickUp tasks by External ID
@@ -123,9 +128,10 @@ export class ParityChecker {
 
     // Check for missing in ClickUp
     for (const story of jsonStories) {
-      if (!clickupMap.has(story.id)) {
+      const storyId = this.getStoryKey(story);
+      if (!clickupMap.has(storyId)) {
         diffs.push({
-          storyId: story.id,
+          storyId,
           type: 'missing_in_clickup',
           jsonValue: story.title,
           details: `Story "${story.title}" exists in JSON but not in ClickUp`,
@@ -134,7 +140,7 @@ export class ParityChecker {
       }
 
       // Story exists in both - check fields
-      const task = clickupMap.get(story.id)!;
+      const task = clickupMap.get(storyId)!;
       this.compareStoryAndTask(story, task, diffs);
     }
 
@@ -173,7 +179,7 @@ export class ParityChecker {
    * Compare a JSON story with a ClickUp task and record diffs
    */
   private compareStoryAndTask(story: Story, task: ClickUpTask, diffs: ParityDiff[]): void {
-    const storyId = story.id;
+    const storyId = this.getStoryKey(story);
 
     // Compare title
     if (!titlesMatch(story.title, task.name)) {

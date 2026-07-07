@@ -13,12 +13,12 @@
 - [Final Summary](implementation/final-summary.md) - Complete overview of all changes (Oct 15, 2025)
 - [Billable Hours](implementation/billable-hours.md) - Hours reconciliation fix
 - [Pricing Display](implementation/pricing-display.md) - Dual pricing model (client/internal)
-- [PDF Optimization](implementation/pdf-optimization.md) - File size reduction (70-80%)
+- [PDF Optimization](guides/pdf-optimization-guide.md) - File size reduction (70-80%)
 
 ### Common Tasks
 - [Quick Fixes](quick-reference/quick-fixes.md) - Fast reference for recent fixes
 - [Hours Reconciliation](guides/hours-reconciliation.md) - Understanding the hours calculation
-- [ClickUp Conversion](guides/clickup-conversion.md) - Converting ClickUp exports to JSON
+- [ClickUp Conversion](../scripts/docs/clickup-conversion.md) - Converting ClickUp exports to JSON
 
 ### Problem Analysis
 - [Hours Incentive Issue](analysis/hours-incentive.md) - Perverse incentive problem & solution
@@ -37,3 +37,11 @@ Step-by-step instructions, verification procedures, and how-tos. Practical docum
 
 ### Quick Reference
 Summaries, cheat sheets, and quick fixes. Fast access to key information.
+
+### Launch Planning (v1)
+- [DEPTH Method](DEPTH_METHOD.md) - Prompt writing framework (Define, Establish, Provide, Task, Human feedback)
+- [FACTS.json](../planning/FACTS.json) - Machine-readable repo inventory
+- [GAP_ANALYSIS.md](../planning/GAP_ANALYSIS.md) - v1 feature gaps
+- [IMPLEMENTATION_PLAN.md](../planning/IMPLEMENTATION_PLAN.md) - File-by-file tasks (144 pts)
+- [SEED_DATA.json](../planning/SEED_DATA.json) - Estimation profile and project fixtures
+- [CHECKLIST_RELEASE.md](../planning/CHECKLIST_RELEASE.md) - Vercel + Convex + domain go-live

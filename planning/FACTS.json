@@ -1,0 +1,325 @@
+{
+  "framework": {
+    "next": {
+      "version": "15.5.4",
+      "appRouter": true,
+      "pagesRouter": false
+    },
+    "tailwind": true,
+    "shadcn": false,
+    "uiKit": "custom Tailwind + framer-motion + @dnd-kit"
+  },
+  "auth": {
+    "provider": "none",
+    "schemaPreparedFor": "clerk",
+    "sessions": "none (anonymous localStorage scopeUserId on shared pages)",
+    "orgs": {
+      "exists": false,
+      "roles": []
+    },
+    "userTable": {
+      "name": "users",
+      "fields": {
+        "name": "string",
+        "email": "string",
+        "role": "string",
+        "clientId": "optional string",
+        "clerkId": "string"
+      }
+    }
+  },
+  "convex": {
+    "tables": [
+      {
+        "name": "stories",
+        "indexes": [],
+        "fields": {
+          "title": "string",
+          "userStory": "string",
+          "businessValue": "string",
+          "category": "string",
+          "points": "number",
+          "id": "optional string",
+          "sharedWithClients": "optional string[]",
+          "isPublic": "optional boolean",
+          "originalPoints": "optional number",
+          "adjustmentReason": "optional string",
+          "effortCategory": "optional string",
+          "notes": "optional string",
+          "acceptanceCriteria": "optional string[]",
+          "isTemporary": "optional boolean"
+        }
+      },
+      {
+        "name": "users",
+        "indexes": [],
+        "fields": {
+          "name": "string",
+          "email": "string",
+          "role": "string",
+          "clientId": "optional string",
+          "clerkId": "string"
+        }
+      },
+      {
+        "name": "scenarios",
+        "indexes": [],
+        "fields": {
+          "name": "string",
+          "description": "optional string",
+          "createdBy": "string",
+          "createdAt": "number",
+          "lastModified": "number",
+          "isPreset": "boolean",
+          "isPublic": "boolean",
+          "sharedWithClients": "string[]",
+          "settings": "object (contributorCost, scopeLimiters, aiProductivityFactors, etc.)",
+          "storyPositions": "string (JSON)",
+          "shareId": "optional string",
+          "isShared": "optional boolean",
+          "lastShared": "optional string"
+        }
+      },
+      {
+        "name": "projectSettings",
+        "indexes": [],
+        "fields": {
+          "projectId": "string",
+          "settings": "object",
+          "createdAt": "number",
+          "lastModified": "number"
+        }
+      },
+      {
+        "name": "sharedProjects",
+        "indexes": ["by_slug"],
+        "fields": {
+          "slug": "string",
+          "name": "string",
+          "description": "optional string",
+          "createdBy": "optional string",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "settings": "object",
+          "metrics": "object",
+          "security": "object",
+          "totalPoints": "number"
+        }
+      },
+      {
+        "name": "projectAccess",
+        "indexes": ["by_project"],
+        "fields": {
+          "projectId": "Id<sharedProjects>",
+          "userId": "string",
+          "accessGranted": "boolean",
+          "lastAccessTime": "number",
+          "accessCount": "number",
+          "ipAddress": "optional string"
+        }
+      },
+      {
+        "name": "sharedStories",
+        "indexes": ["by_project"],
+        "fields": {
+          "projectId": "Id<sharedProjects>",
+          "title": "string",
+          "userStory": "optional string",
+          "businessValue": "string",
+          "category": "optional string",
+          "points": "number",
+          "storyPoints": "optional number",
+          "effortCategory": "optional string",
+          "notes": "optional string",
+          "matrixPosition": "optional object",
+          "isPublic": "boolean",
+          "sharedWithClients": "string[]",
+          "history": "optional array"
+        }
+      },
+      {
+        "name": "storyCollections",
+        "indexes": [],
+        "fields": {
+          "name": "string",
+          "description": "optional string",
+          "stories": "array",
+          "createdBy": "optional string",
+          "createdAt": "number",
+          "lastModified": "number"
+        }
+      },
+      {
+        "name": "promoCodes",
+        "indexes": ["by_code"],
+        "fields": {
+          "code": "string",
+          "originalCode": "string",
+          "type": "string",
+          "discount": "number",
+          "expirationDate": "number",
+          "isTeamCode": "boolean",
+          "maxUses": "number",
+          "usageCount": "number",
+          "isActive": "boolean",
+          "createdAt": "number",
+          "description": "optional string"
+        }
+      },
+      {
+        "name": "paymentSessions",
+        "indexes": ["by_session_id"],
+        "fields": {
+          "sessionId": "string",
+          "projectId": "Id<sharedProjects>",
+          "userId": "optional string",
+          "amount": "number",
+          "currency": "string",
+          "status": "string",
+          "promoCodeId": "optional Id<promoCodes>",
+          "paymentMethod": "optional string",
+          "createdAt": "number",
+          "completedAt": "optional number"
+        }
+      }
+    ],
+    "functions": [
+      {"name": "stories.listAccessibleStories", "type": "query", "params": {"clientId": "optional string"}, "auth": false},
+      {"name": "stories.getStory", "type": "query", "params": {"id": "Id<stories>"}, "auth": false},
+      {"name": "stories.createStory", "type": "mutation", "params": {"title": "string", "userStory": "string", "businessValue": "string", "category": "string", "points": "number", "id": "string", "effortCategory": "optional string", "notes": "optional string", "isPublic": "optional boolean", "sharedWithClients": "optional string[]", "acceptanceCriteria": "optional string[]"}, "auth": false},
+      {"name": "stories.updateStory", "type": "mutation", "params": {"id": "Id<stories>", "title": "optional string", "userStory": "optional string", "businessValue": "optional string", "category": "optional string", "points": "optional number", "effortCategory": "optional string", "notes": "optional string", "isPublic": "optional boolean", "sharedWithClients": "optional string[]", "acceptanceCriteria": "optional string[]"}, "auth": false},
+      {"name": "stories.deleteStory", "type": "mutation", "params": {"id": "Id<stories>"}, "auth": false},
+      {"name": "stories.importStories", "type": "mutation", "params": {"stories": "array"}, "auth": false},
+      {"name": "stories.adjustStoryPoints", "type": "mutation", "params": {"id": "Id<stories>", "newPoints": "number", "adjustmentReason": "string"}, "auth": false},
+      {"name": "stories.resetStoryPoints", "type": "mutation", "params": {"id": "Id<stories>"}, "auth": false},
+      {"name": "scenarios.listAccessibleScenarios", "type": "query", "params": {"clientId": "optional string"}, "auth": false},
+      {"name": "scenarios.getScenario", "type": "query", "params": {"id": "Id<scenarios>"}, "auth": false},
+      {"name": "scenarios.createScenario", "type": "mutation", "params": {"name": "string", "description": "optional string", "createdBy": "string", "isPublic": "boolean", "sharedWithClients": "string[]", "settings": "object", "storyPositions": "string"}, "auth": false},
+      {"name": "scenarios.updateScenario", "type": "mutation", "params": {"id": "Id<scenarios>", "name": "optional string", "description": "optional string", "settings": "optional object", "storyPositions": "optional string"}, "auth": false},
+      {"name": "scenarios.deleteScenario", "type": "mutation", "params": {"id": "Id<scenarios>"}, "auth": false},
+      {"name": "scenarios.generateShareableLink", "type": "mutation", "params": {"scenarioId": "Id<scenarios>"}, "auth": false},
+      {"name": "scenarios.getSharedScenario", "type": "query", "params": {"shareId": "string"}, "auth": false},
+      {"name": "scenarios.createPresetScenarios", "type": "mutation", "params": {}, "auth": false},
+      {"name": "settings.getProjectSettings", "type": "query", "params": {"projectId": "optional string"}, "auth": false},
+      {"name": "settings.upsertProjectSettings", "type": "mutation", "params": {"projectId": "string", "settings": "object"}, "auth": false},
+      {"name": "settings.deleteProjectSettings", "type": "mutation", "params": {"projectId": "string"}, "auth": false},
+      {"name": "sharedProjects.createSharedProject", "type": "mutation", "params": {"name": "string", "description": "optional string", "businessValues": "string[]", "categories": "string[]", "effortCategories": "string[]", "initialStories": "array"}, "auth": false},
+      {"name": "sharedProjects.getProjectBySlug", "type": "query", "params": {"slug": "string"}, "auth": false},
+      {"name": "sharedProjects.getProjectStories", "type": "query", "params": {"projectId": "Id<sharedProjects>"}, "auth": false},
+      {"name": "sharedProjects.recordProjectView", "type": "mutation", "params": {"projectId": "Id<sharedProjects>", "userId": "string", "ipAddress": "optional string"}, "auth": false},
+      {"name": "sharedProjects.updateSharedStory", "type": "mutation", "params": {"projectId": "Id<sharedProjects>", "story": "object", "storyId": "optional Id<sharedStories>"}, "auth": false},
+      {"name": "sharedProjects.deleteSharedStory", "type": "mutation", "params": {"projectId": "Id<sharedProjects>", "storyId": "Id<sharedStories>"}, "auth": false},
+      {"name": "payments.createPromoCode", "type": "mutation", "params": {"code": "string", "discount": "number", "type": "string", "maxUses": "number", "expirationDate": "number"}, "auth": false},
+      {"name": "payments.validatePromoCode", "type": "mutation", "params": {"code": "string", "projectPoints": "number"}, "auth": false},
+      {"name": "payments.processPayment", "type": "mutation", "params": {"projectId": "Id<sharedProjects>", "promoCode": "optional string", "paymentMethod": "string"}, "auth": false},
+      {"name": "payments.completePayment", "type": "mutation", "params": {"sessionId": "string"}, "auth": false},
+      {"name": "storyCollections.saveStoryCollection", "type": "mutation", "params": {"name": "string", "description": "optional string", "stories": "array"}, "auth": false},
+      {"name": "storyCollections.getStoryCollections", "type": "query", "params": {}, "auth": false},
+      {"name": "maintenance.cleanupTemporaryData", "type": "internalMutation", "params": {}, "auth": "internal"},
+      {"name": "maintenance.getDataExpiryWarning", "type": "query", "params": {}, "auth": false}
+    ],
+    "estimationLogic": {
+      "locations": [
+        {"file": "app/page.tsx", "function": "calculateMetrics()", "notes": "inline ~220 lines, primary UI estimator"},
+        {"file": "lib/metricsUtils.js", "function": "calculateMetrics(stories, storyPositions, settings)", "notes": "simpler duplicate, not wired to main page"},
+        {"file": "convex/payment_utils.ts", "function": "calculatePrice(points)", "notes": "share-tier pricing only"},
+        {"file": "utils/estimation/redact.ts", "function": "redactEstimates(), redactSettings()", "notes": "client-safe redaction, not fee models"},
+        {"file": "utils/estimation/format.ts", "function": "formatCurrency(), formatDuration()", "notes": "display helpers"}
+      ],
+      "profiles": {
+        "POINTS": false,
+        "TM": false,
+        "REVSHARE": false
+      }
+    },
+    "snapshots": {
+      "exists": false,
+      "notes": "scenarios table is mutable; localStorage savedScenarios used in UI; sharedProjects is a copy not immutable snapshot"
+    }
+  },
+  "projectTree": {
+    "app": ["/", "/app (redirect)", "/shared/[slug]"],
+    "pages": "none",
+    "components": 21,
+    "convex": 11,
+    "lib": ["metricsUtils.js"],
+    "utils": ["export/csv.ts", "estimation/format.ts", "estimation/redact.ts"],
+    "services": ["scenarioStore.ts"],
+    "hooks": ["useClientSafe.tsx", "useHotkey.ts"],
+    "types": ["index.ts", "scenario.ts"],
+    "tools": ["parity/", "resolve-delta/"],
+    "scripts": ["convert_clickup_csv*.py"],
+    "tests": ["export/csv_clientsafe.test.ts", "estimation/redact.test.ts", "ui/clientSafeToggle.test.tsx", "parity __tests__"],
+    "config": ["next.config.js", "tailwind.config.js", "vercel.json", "jest.config.js", "tsconfig.json"]
+  },
+  "routes": [
+    "/",
+    "/app",
+    "/shared/[slug]"
+  ],
+  "components": [
+    {"name": "ScopePlaygroundPage", "path": "app/page.tsx", "notes": "2283-line monolith: matrix, backlog, metrics, scenarios, exports"},
+    {"name": "SharedProjectPage", "path": "app/shared/[slug]/page.tsx", "notes": "public share view; allows CRUD (not read-only)"},
+    {"name": "BacklogViewer", "path": "components/BacklogViewer.tsx", "notes": "story list CRUD"},
+    {"name": "ValuesMatrix", "path": "components/ValuesMatrix.tsx", "notes": "drag-drop scope matrix"},
+    {"name": "MetricsPanel", "path": "components/MetricsPanel.tsx", "notes": "live cost/hours/points"},
+    {"name": "SettingsPanel", "path": "components/SettingsPanel.tsx", "notes": "contributor cost, AI factors, scope limiters"},
+    {"name": "ScenarioManager", "path": "components/ScenarioManager.tsx", "notes": "save/load scenarios (localStorage primary)"},
+    {"name": "ExportPanel", "path": "components/ExportPanel.tsx", "notes": "CSV + jsPDF export"},
+    {"name": "ShareProject", "path": "components/ShareProject.tsx", "notes": "creates sharedProjects slug URL"},
+    {"name": "PaymentForm", "path": "components/PaymentForm.tsx", "notes": "mock Convex payment flow, not Stripe"},
+    {"name": "StoryForm", "path": "components/StoryForm.tsx", "notes": "story editor with acceptance criteria"},
+    {"name": "ConvexClientProvider", "path": "components/ConvexClientProvider.tsx", "notes": "NEXT_PUBLIC_CONVEX_URL"}
+  ],
+  "exports": {
+    "csv": true,
+    "csvPath": "utils/export/csv.ts",
+    "pdf": true,
+    "pdfImpl": "jspdf + jspdf-autotable + html2canvas (client-side)",
+    "pdfPath": "components/ExportPanel.tsx"
+  },
+  "payments": {
+    "stripe": false,
+    "stripeInPackageJson": true,
+    "implementation": "convex/payments.ts mock sessions + promo codes"
+  },
+  "stateManagement": {
+    "zustand": false,
+    "reactHookForm": false,
+    "serverActions": false,
+    "pattern": "useState/useEffect in app/page.tsx; localStorage for scenarios and client-safe mode"
+  },
+  "perf": {
+    "budgets": {"fcp_ms": 2500, "tti_ms": 3000, "definedInCode": false},
+    "tests": [],
+    "lighthouse": false,
+    "playwright": false
+  },
+  "ci": {
+    "githubActions": false,
+    "preCommitHooks": false,
+    "lint": "next lint only"
+  },
+  "env": [
+    "NEXT_PUBLIC_CONVEX_URL",
+    "CONVEX_DEPLOYMENT",
+    "VERCEL_URL",
+    "CLICKUP_API_TOKEN",
+    "CLICKUP_LIST_ID",
+    "CLICKUP_CF_POINTS",
+    "CLICKUP_CF_BUSINESS_VALUE",
+    "CLICKUP_CF_EXTERNAL_ID"
+  ],
+  "envMissingForV1": [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"
+  ],
+  "domain": {
+    "target": "ludumvitae.cloud",
+    "configured": false
+  },
+  "featureFlags": []
+}

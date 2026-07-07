@@ -1,0 +1,210 @@
+{
+  "estimationProfiles": [
+    {
+      "name": "Cash / Points",
+      "model": "POINTS",
+      "isDefault": true,
+      "params": {
+        "dollarsPerPoint": 350,
+        "contingencyPct": 10,
+        "taxPct": 0
+      },
+      "description": "Fixed bid based on story points at $350/pt. Suitable for well-defined scope."
+    },
+    {
+      "name": "Time & Materials",
+      "model": "TM",
+      "isDefault": false,
+      "params": {
+        "hourlyRate": 55,
+        "hoursPerPoint": 8,
+        "contingencyPct": 15,
+        "taxPct": 0
+      },
+      "description": "T&M at $55/hr, 8 hours per point. Contingency buffer for unknowns."
+    },
+    {
+      "name": "RevShare Tier A",
+      "model": "REVSHARE",
+      "isDefault": false,
+      "params": {
+        "revSharePct": 15,
+        "projectedMonthlyRevenue": 20000,
+        "floorAmount": 15000,
+        "capAmount": 75000,
+        "termMonths": 12,
+        "contingencyPct": 0,
+        "taxPct": 0
+      },
+      "description": "15% of projected $20k/mo revenue, 12-month term, $15k floor / $75k cap."
+    },
+    {
+      "name": "RevShare Tier B",
+      "model": "REVSHARE",
+      "isDefault": false,
+      "params": {
+        "revSharePct": 10,
+        "projectedMonthlyRevenue": 20000,
+        "floorAmount": 25000,
+        "capAmount": 50000,
+        "termMonths": 18,
+        "contingencyPct": 0,
+        "taxPct": 0
+      },
+      "description": "10% rev-share, 18-month term, higher floor ($25k), lower cap ($50k)."
+    }
+  ],
+  "sampleProject": {
+    "name": "CrewGuardian Warrantee Portal",
+    "description": "Client-facing warrantee registration and special-projects intake for Ready Roofer pilot.",
+    "status": "draft",
+    "tags": ["b2b", "warrantee", "pilot"],
+    "defaultProfile": "Cash / Points",
+    "stories": [
+      {
+        "title": "Contractor Warrantee Registration",
+        "persona": "Roofing contractor office manager",
+        "context": "Onboards a crew to the warrantee program before first job upload.",
+        "userStory": "As a contractor admin, I can register my company and primary contact so warrantee coverage can be assigned to our jobs.",
+        "acceptanceCriteria": [
+          "Company legal name, license number, and primary email are required",
+          "Confirmation email sent within 60 seconds",
+          "Duplicate license numbers are rejected with a clear message"
+        ],
+        "points": 5,
+        "risk": "low",
+        "tags": ["auth", "onboarding"],
+        "businessValue": "Critical",
+        "category": "Core Functionality"
+      },
+      {
+        "title": "Special Project Intake Form",
+        "persona": "Project manager",
+        "context": "Captures non-standard install details that affect warrantee eligibility.",
+        "userStory": "As a PM, I can submit a special project request with photos and scope notes for admin review.",
+        "acceptanceCriteria": [
+          "Supports up to 10 photos (5 MB each)",
+          "Required fields: address, install date, product SKU, narrative",
+          "Submission creates a review queue item with status Pending"
+        ],
+        "points": 8,
+        "risk": "medium",
+        "tags": ["forms", "media"],
+        "businessValue": "Critical",
+        "category": "Core Functionality"
+      },
+      {
+        "title": "Admin Review Queue",
+        "persona": "Agency admin",
+        "context": "Internal triage of special project submissions.",
+        "userStory": "As an admin, I can approve, reject, or request changes on special project submissions.",
+        "acceptanceCriteria": [
+          "Queue sortable by submitted date and status",
+          "Approve/reject requires a reason note",
+          "Contractor receives email on status change"
+        ],
+        "points": 5,
+        "risk": "low",
+        "tags": ["admin", "workflow"],
+        "businessValue": "Important",
+        "category": "Core Functionality"
+      },
+      {
+        "title": "Warrantee Certificate PDF",
+        "persona": "Homeowner",
+        "context": "Proof of coverage after approval.",
+        "userStory": "As a homeowner, I can download a PDF warrantee certificate once a project is approved.",
+        "acceptanceCriteria": [
+          "PDF includes certificate ID, property address, coverage dates",
+          "Download link expires after 7 days",
+          "Certificate ID is verifiable via public lookup page"
+        ],
+        "points": 5,
+        "risk": "medium",
+        "tags": ["pdf", "homeowner"],
+        "businessValue": "Important",
+        "category": "Reporting"
+      },
+      {
+        "title": "Coverage Expiration Alerts",
+        "persona": "Contractor admin",
+        "context": "Proactive retention before warrantee lapses.",
+        "userStory": "As a contractor admin, I receive email alerts 30 and 7 days before warrantee expiration.",
+        "acceptanceCriteria": [
+          "Cron runs daily at 06:00 UTC",
+          "Alerts include renewal CTA link",
+          "Unsubscribe respects CAN-SPAM footer"
+        ],
+        "points": 3,
+        "risk": "low",
+        "tags": ["email", "cron"],
+        "businessValue": "Nice to Have",
+        "category": "Notifications"
+      },
+      {
+        "title": "Stripe Deposit Checkout",
+        "persona": "Homeowner",
+        "context": "Optional deposit to secure special-project slot.",
+        "userStory": "As a homeowner, I can pay a $500 deposit via Stripe to reserve expedited review.",
+        "acceptanceCriteria": [
+          "Checkout opens in Stripe hosted page",
+          "Webhook marks submission as Deposit Paid",
+          "Refund policy text shown before pay"
+        ],
+        "points": 8,
+        "risk": "high",
+        "tags": ["stripe", "payments"],
+        "businessValue": "Important",
+        "category": "Integrations"
+      },
+      {
+        "title": "Analytics Dashboard",
+        "persona": "Agency stakeholder",
+        "context": "Pipeline visibility for sales and delivery.",
+        "userStory": "As a stakeholder, I can view counts of submissions by status and average approval time.",
+        "acceptanceCriteria": [
+          "Dashboard loads in under 2 seconds",
+          "Date range filter (7/30/90 days)",
+          "Export CSV of filtered metrics"
+        ],
+        "points": 5,
+        "risk": "medium",
+        "tags": ["analytics", "dashboard"],
+        "businessValue": "Nice to Have",
+        "category": "Reporting"
+      }
+    ],
+    "costLines": [
+      {
+        "type": "license",
+        "label": "Adobe Sign (annual)",
+        "amount": 2400,
+        "notes": "E-signature for warrantee certificates"
+      },
+      {
+        "type": "contingency",
+        "label": "Integration buffer",
+        "amount": 0,
+        "notes": "10% of dev subtotal — applied via profile contingencyPct"
+      },
+      {
+        "type": "fixed",
+        "label": "Discovery workshop",
+        "amount": 2500,
+        "notes": "One-day onsite with Ready Roofer stakeholders"
+      }
+    ],
+    "scenarioKeys": {
+      "A": { "label": "MVP", "includedStoryIndexes": [0, 1, 2] },
+      "B": { "label": "Standard", "includedStoryIndexes": [0, 1, 2, 3, 4] },
+      "C": { "label": "Full", "includedStoryIndexes": [0, 1, 2, 3, 4, 5, 6] }
+    },
+    "computedPreview": {
+      "POINTS": {
+        "A": { "points": 18, "base": 6300, "costLines": 4900, "contingency": 1120, "total": 12320 },
+        "B": { "points": 26, "base": 9100, "costLines": 4900, "contingency": 1400, "total": 15400 },
+        "C": { "points": 39, "base": 13650, "costLines": 4900, "contingency": 1855, "total": 20405 }
+      }
+    }
+  }
+}

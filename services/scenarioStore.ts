@@ -43,9 +43,17 @@ const localStorageAdapter: StorageAdapter = {
  */
 class ScenarioStore {
   private adapter: StorageAdapter;
+  private lastTimestamp = 0;
 
   constructor(adapter: StorageAdapter = localStorageAdapter) {
     this.adapter = adapter;
+  }
+
+  private nowISOString(): string {
+    const current = Date.now();
+    const monotonic = Math.max(current, this.lastTimestamp + 1);
+    this.lastTimestamp = monotonic;
+    return new Date(monotonic).toISOString();
   }
 
   /**
@@ -126,7 +134,7 @@ class ScenarioStore {
    */
   save(scenario: Partial<Scenario> & { name: string; payload: any }): Scenario {
     const scenarios = this.getAll();
-    const now = new Date().toISOString();
+    const now = this.nowISOString();
     
     // Check if updating existing scenario
     const existingIndex = scenario.id 
