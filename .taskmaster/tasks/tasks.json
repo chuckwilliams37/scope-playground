@@ -373,7 +373,7 @@
         "id": "16",
         "title": "Onboarding flow and marketing funnel page",
         "description": "Craft public marketing/funnel page and post-signup onboarding that explains the outcome, reduces cognitive load, and routes users into the value moment.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "14"
         ],
@@ -381,7 +381,7 @@
         "details": "Files: app/page.tsx or marketing route, app/(authed) onboarding route/components, copy/tests. Funnel must answer: who it is for, painful before-state, promised outcome, proof/trust, how it works, CTA. Onboarding must include empty states, progress, and one clear next action.",
         "testStrategy": "Playwright UX flow covers funnel CTA, sign-up/sign-in paths, onboarding empty state, and no dead ends. Persona score busy owner/UX reviewer/security reviewer >=90%.",
         "subtasks": [],
-        "updatedAt": "2026-07-07T03:11:58Z"
+        "updatedAt": "2026-07-07T14:32:50.304Z"
       },
       {
         "id": "17",
@@ -401,9 +401,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T04:01:57.303Z",
+      "lastModified": "2026-07-07T14:32:50.304Z",
       "taskCount": 17,
-      "completedCount": 9,
+      "completedCount": 10,
       "tags": [
         "master"
       ]

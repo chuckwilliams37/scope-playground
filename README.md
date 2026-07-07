@@ -62,7 +62,7 @@ Fast local verification currently used by agents:
 
 ```bash
 pnpm exec tsc --noEmit
-NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_dummy pnpm run build
+NEXT_PUBLIC_CONVEX_URL=https://bright-panda-123.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_dummy pnpm run build
 pnpm run test
 ```
 

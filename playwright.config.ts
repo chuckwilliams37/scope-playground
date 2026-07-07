@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: `NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret NEXT_PUBLIC_E2E_AUTH_STUB=true pnpm exec next dev -p ${PORT}`,
+        command: `NEXT_PUBLIC_CONVEX_URL=https://bright-panda-123.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret NEXT_PUBLIC_E2E_AUTH_STUB=true pnpm exec next dev -p ${PORT}`,
         url: `${baseURL}/sign-in`,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

@@ -14,6 +14,15 @@ const thresholds = {
   ttiMs: Number(process.env.LH_TTI_MS ?? 3000),
 };
 
+async function isUrlAlive(url) {
+  try {
+    const response = await fetch(url, { redirect: "manual" });
+    return response.status < 500;
+  } catch {
+    return false;
+  }
+}
+
 async function waitForUrl(url, timeoutMs = 30000) {
   const started = Date.now();
   let lastError;
@@ -30,7 +39,7 @@ async function waitForUrl(url, timeoutMs = 30000) {
 }
 
 let server;
-if (startCommand) {
+if (startCommand && !(await isUrlAlive(targetUrl))) {
   server = spawn(startCommand, { shell: true, stdio: "inherit", env: process.env });
   await waitForUrl(targetUrl);
 }

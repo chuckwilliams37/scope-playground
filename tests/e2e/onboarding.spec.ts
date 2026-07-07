@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public onboarding and auth entry", () => {
+  test("marketing funnel answers who, pain, outcome, proof, process, and CTA", async ({ page }) => {
+    await page.goto("/marketing");
+
+    await expect(page.getByRole("heading", { name: /turn messy scope calls into client-safe proposals/i })).toBeVisible();
+    await expect(page.getByText(/for fractional CTOs, agencies, and technical founders/i)).toBeVisible();
+    await expect(page.getByText(/before: scope lives in calls, spreadsheets, and vibes/i)).toBeVisible();
+    await expect(page.getByText(/after: a shareable proposal snapshot/i)).toBeVisible();
+    await expect(page.getByText(/clerk auth, org-scoped convex data, immutable snapshots/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /create your first proposal/i })).toHaveAttribute("href", "/sign-up");
+  });
+
   test("sign-in route gives a new user one clear auth action", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (message) => {
@@ -25,5 +36,15 @@ test.describe("public onboarding and auth entry", () => {
     await expect(page.getByText(/start building client-safe proposal snapshots/i)).toBeVisible();
     await expect(page.getByTestId("auth-stub")).toBeVisible();
     await expect(page.getByRole("link", { name: /start shaping scope/i })).toBeVisible();
+  });
+
+  test("onboarding empty state gives progress and one primary next action", async ({ page }) => {
+    await page.goto("/onboarding");
+
+    await expect(page.getByRole("heading", { name: /build your first client-safe proposal/i })).toBeVisible();
+    await expect(page.getByText(/step 1 of 3/i)).toBeVisible();
+    await expect(page.getByText(/0% complete/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /create first project/i })).toHaveAttribute("href", "/projects");
+    await expect(page.getByText(/no dead ends/i)).toBeVisible();
   });
 });
