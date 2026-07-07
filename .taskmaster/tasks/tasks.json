@@ -73,14 +73,71 @@
         "id": "2",
         "title": "Add organizations and orgMembers schema",
         "description": "Create org tables with indexes and custom function wrappers for org-scoped access.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "1"
         ],
         "priority": "high",
         "details": "Files: convex/schema.ts, convex/organizations.ts, convex/lib/customFunctions.ts, components/OrgSwitcher.tsx. Story points: 16.",
         "testStrategy": "Create org, invite member, verify cross-org data isolation on project query.",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add organizations and orgMembers schema",
+            "description": "Schema: organizations, orgMembers + indexes by_clerk_org, by_org, by_user. Acceptance: convex codegen clean.",
+            "details": "Schema: organizations, orgMembers + indexes by_clerk_org, by_org, by_user. Acceptance: convex codegen clean.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2,
+            "updatedAt": "2026-07-07T02:54:53.516Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Add Convex custom function wrappers",
+            "description": "convex/lib/customFunctions.ts authedQuery/authedMutation/orgQuery/orgMutation inject ctx.user and org membership. Acceptance: protected functions can require auth/org without raw query/mutation.",
+            "details": "convex/lib/customFunctions.ts authedQuery/authedMutation/orgQuery/orgMutation inject ctx.user and org membership. Acceptance: protected functions can require auth/org without raw query/mutation.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:57:10.500Z"
+          },
+          {
+            "id": 3,
+            "title": "Implement organization CRUD and invite",
+            "description": "convex/organizations.ts createOrg, listMyOrgs, inviteMember, updateMemberRole, getActiveOrg. Acceptance: cross-org member queries do not leak.",
+            "details": "convex/organizations.ts createOrg, listMyOrgs, inviteMember, updateMemberRole, getActiveOrg. Acceptance: cross-org member queries do not leak.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:58:19.639Z"
+          },
+          {
+            "id": 4,
+            "title": "Seed default org for first user",
+            "description": "Ensure first authenticated user can create/land in a default org. Acceptance: upsertMe path has org bootstrap helper or org create path.",
+            "details": "Ensure first authenticated user can create/land in a default org. Acceptance: upsertMe path has org bootstrap helper or org create path.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T02:58:44.984Z"
+          },
+          {
+            "id": 5,
+            "title": "Add org context and switcher UI",
+            "description": "components/OrgSwitcher.tsx plus app/(authed)/layout.tsx/context. Acceptance: user can see/switch org and selected org is persisted client-side.",
+            "details": "components/OrgSwitcher.tsx plus app/(authed)/layout.tsx/context. Acceptance: user can see/switch org and selected org is persisted client-side.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2,
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T03:00:43.616Z"
+          }
+        ],
+        "updatedAt": "2026-07-07T03:00:43.616Z"
       },
       {
         "id": "3",
@@ -214,9 +271,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T02:51:36.945Z",
+      "lastModified": "2026-07-07T03:00:43.617Z",
       "taskCount": 12,
-      "completedCount": 1,
+      "completedCount": 2,
       "tags": [
         "master"
       ]

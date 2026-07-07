@@ -31,6 +31,33 @@ export default defineSchema({
   })
   .index("by_clerkId", ["clerkId"]),
 
+  organizations: defineTable({
+    name: v.string(),
+    slug: v.string(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    defaultClientSafe: v.boolean(),
+  })
+  .index("by_slug", ["slug"])
+  .index("by_createdBy", ["createdBy"]),
+
+  orgMembers: defineTable({
+    orgId: v.id("organizations"),
+    userId: v.optional(v.id("users")),
+    clerkId: v.optional(v.string()),
+    email: v.string(),
+    role: v.string(), // "owner", "admin", "member", "client"
+    status: v.string(), // "active", "invited", "removed"
+    invitedBy: v.optional(v.id("users")),
+    invitedAt: v.number(),
+    joinedAt: v.optional(v.number()),
+  })
+  .index("by_org", ["orgId"])
+  .index("by_user", ["userId"])
+  .index("by_clerk", ["clerkId"])
+  .index("by_org_email", ["orgId", "email"]),
+
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({
     name: v.string(),

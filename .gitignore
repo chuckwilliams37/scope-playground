@@ -39,6 +39,9 @@ node_modules/
 # OS specific
 .DS_Store
 
+# TypeScript incremental state
+*.tsbuildinfo
+
 # Task files
 .taskmaster/state.json
 # tasks.json
