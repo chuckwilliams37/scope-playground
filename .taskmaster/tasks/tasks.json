@@ -309,7 +309,7 @@
         "id": "11",
         "title": "Vercel + Convex production deploy and domain",
         "description": "Configure ludumvitae.cloud on Vercel, Convex prod deploy, env vars, smoke tests.",
-        "status": "pending",
+        "status": "blocked",
         "dependencies": [
           "6",
           "8"
@@ -317,7 +317,8 @@
         "priority": "high",
         "details": "Follow planning/CHECKLIST_RELEASE.md. Story points: 5.",
         "testStrategy": "Production URL loads; share link works; SSL valid; Clerk auth on prod domain.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T14:34:22.424Z"
       },
       {
         "id": "12",
@@ -401,7 +402,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T14:32:50.304Z",
+      "lastModified": "2026-07-07T14:34:22.425Z",
       "taskCount": 17,
       "completedCount": 10,
       "tags": [
