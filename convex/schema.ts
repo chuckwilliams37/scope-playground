@@ -58,6 +58,45 @@ export default defineSchema({
   .index("by_clerk", ["clerkId"])
   .index("by_org_email", ["orgId", "email"]),
 
+  projects: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    description: v.optional(v.string()),
+    clientName: v.optional(v.string()),
+    status: v.string(), // "draft", "active", "archived"
+    riskLevel: v.string(), // "low", "medium", "high"
+    tags: v.array(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+  .index("by_org", ["orgId"])
+  .index("by_org_status", ["orgId", "status"])
+  .index("by_createdBy", ["createdBy"]),
+
+  projectStories: defineTable({
+    orgId: v.id("organizations"),
+    projectId: v.id("projects"),
+    title: v.string(),
+    userStory: v.string(),
+    businessValue: v.string(),
+    category: v.string(),
+    points: v.number(),
+    risk: v.string(), // "low", "medium", "high"
+    tags: v.array(v.string()),
+    acceptanceCriteria: v.array(v.string()),
+    notes: v.optional(v.string()),
+    status: v.string(), // "draft", "included", "deferred", "removed"
+    sortOrder: v.number(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+  .index("by_org", ["orgId"])
+  .index("by_project", ["projectId"])
+  .index("by_project_status", ["projectId", "status"])
+  .index("by_project_sort", ["projectId", "sortOrder"]),
+
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({
     name: v.string(),

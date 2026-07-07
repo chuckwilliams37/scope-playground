@@ -143,7 +143,7 @@
         "id": "3",
         "title": "Implement project and projectStories CRUD",
         "description": "Add projects table, migrate flat stories, build list/detail routes with risk and tags.",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "2"
         ],
@@ -156,10 +156,10 @@
             "title": "Schema: projects and projectStories",
             "description": "Add projects/projectStories tables with org/project indexes.",
             "details": "Add projects/projectStories tables with org/project indexes.",
-            "status": "in-progress",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "updatedAt": "2026-07-07T03:01:56.793Z",
+            "updatedAt": "2026-07-07T03:35:42.685Z",
             "parentId": "undefined"
           },
           {
@@ -167,43 +167,47 @@
             "title": "Project CRUD functions",
             "description": "convex/projects.ts org-scoped CRUD.",
             "details": "convex/projects.ts org-scoped CRUD.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T03:37:21.558Z"
           },
           {
             "id": 3,
             "title": "Project story CRUD functions",
             "description": "convex/projectStories.ts CRUD with persona/context/risk/tags.",
             "details": "convex/projectStories.ts CRUD with persona/context/risk/tags.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T03:37:23.943Z"
           },
           {
             "id": 4,
             "title": "Project list route",
             "description": "app/(authed)/projects/page.tsx create/list projects.",
             "details": "app/(authed)/projects/page.tsx create/list projects.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T03:40:43.726Z"
           },
           {
             "id": 5,
             "title": "Project detail route",
             "description": "app/(authed)/projects/[id]/page.tsx story list/form shell reusing Tailwind patterns.",
             "details": "app/(authed)/projects/[id]/page.tsx story list/form shell reusing Tailwind patterns.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-07T03:40:46.011Z"
           }
         ],
-        "updatedAt": "2026-07-07T03:01:56.793Z"
+        "updatedAt": "2026-07-07T03:40:46.011Z"
       },
       {
         "id": "4",
@@ -393,9 +397,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T03:34:30.691Z",
+      "lastModified": "2026-07-07T03:40:46.012Z",
       "taskCount": 17,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "master"
       ]
