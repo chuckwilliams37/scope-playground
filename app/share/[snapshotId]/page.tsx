@@ -4,44 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { buildSnapshotCsv, downloadCsv } from "@/lib/export/csv";
+import { buildSnapshotPdf } from "@/lib/export/pdf";
+import type { SnapshotExportPayload } from "@/lib/export/types";
 
-type SnapshotPayload = {
-  version: number;
-  createdAt: number;
-  project: {
-    name: string;
-    description?: string;
-    clientName?: string;
-    riskLevel?: string;
-    tags: string[];
-  };
-  profile: { name: string; model: string };
-  stories: Array<{
-    title: string;
-    userStory: string;
-    businessValue: string;
-    category: string;
-    points: number;
-    risk: string;
-    tags: string[];
-    acceptanceCriteria: string[];
-    notes?: string;
-  }>;
-  costLines: Array<{ type: string; label: string; amount: number; notes?: string }>;
-  scenarios: Array<{
-    key: string;
-    label: string;
-    storyCount: number;
-    estimate: {
-      totalAmount: number;
-      totalPoints: number;
-      baseAmount: number;
-      costLinesTotal: number;
-      contingencyAmount: number;
-      taxAmount: number;
-    };
-  }>;
-};
+type SnapshotPayload = SnapshotExportPayload;
 
 function money(value: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
@@ -51,6 +18,23 @@ export default function SnapshotSharePage() {
   const params = useParams<{ snapshotId: string }>();
   const snapshot = useQuery(api.snapshots.getBySlug, { slug: params.snapshotId });
   const payload = snapshot ? JSON.parse(snapshot.payload) as SnapshotPayload : null;
+
+  const downloadPdf = () => {
+    if (!payload) return;
+    const pdf = buildSnapshotPdf(payload);
+    const blob = new Blob([pdf], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${payload.project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "proposal"}.pdf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadSnapshotCsv = () => {
+    if (!payload) return;
+    downloadCsv(buildSnapshotCsv(payload), `${payload.project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "proposal"}.csv`);
+  };
 
   if (snapshot === undefined) {
     return <main className="min-h-screen bg-slate-50 p-8 text-slate-600">Loading proposal snapshot…</main>;
@@ -79,6 +63,14 @@ export default function SnapshotSharePage() {
             <span className="rounded-full bg-white/10 px-3 py-1">{payload.profile.name}</span>
             <span className="rounded-full bg-white/10 px-3 py-1">{payload.profile.model}</span>
             <span className="rounded-full bg-white/10 px-3 py-1">Hash {snapshot.payloadHash}</span>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={downloadSnapshotCsv} className="rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-950">
+              Download CSV
+            </button>
+            <button type="button" onClick={downloadPdf} className="rounded-xl border border-white/25 px-4 py-2 text-sm font-black text-white hover:bg-white/10">
+              Download PDF
+            </button>
           </div>
         </div>
       </section>
@@ -113,7 +105,7 @@ export default function SnapshotSharePage() {
                 <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{story.points} pts</span>
               </div>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                {story.acceptanceCriteria.map((criterion) => <li key={criterion}>{criterion}</li>)}
+                {(story.acceptanceCriteria ?? []).map((criterion) => <li key={criterion}>{criterion}</li>)}
               </ul>
             </article>
           ))}

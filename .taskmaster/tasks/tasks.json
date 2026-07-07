@@ -255,14 +255,15 @@
         "id": "7",
         "title": "Refactor exports to lib/export with snapshot context",
         "description": "Move CSV to lib/export/csv.ts; extract PDF to lib/export/pdf.ts using jsPDF.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "6"
         ],
         "priority": "medium",
         "details": "Files: lib/export/csv.ts, lib/export/pdf.ts, app/api/export/pdf/route.ts. Story points: 10.",
         "testStrategy": "Export 20+ story snapshot to PDF in <3s; CSV passes client-safe tests.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T14:47:16.289Z"
       },
       {
         "id": "8",
@@ -402,9 +403,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T14:43:00.136Z",
+      "lastModified": "2026-07-07T14:47:16.289Z",
       "taskCount": 17,
-      "completedCount": 11,
+      "completedCount": 12,
       "tags": [
         "master"
       ]
