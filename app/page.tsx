@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import dynamic from "next/dynamic";
 import {
   DndContext,
   DragEndEvent,
@@ -14,27 +15,29 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { StoryCard } from "@/components/StoryCard";
-import { ValuesMatrix } from '@/components/ValuesMatrix';
-import { BacklogViewer } from '@/components/BacklogViewer';
-import { MetricsPanel } from '@/components/MetricsPanel';
-import { ScenarioManager } from "@/components/ScenarioManager";
-import { SettingsPanel, type Settings } from "../components/SettingsPanel";
+import type { Settings } from "../components/SettingsPanel";
 import { EffortMismatchModal } from "../components/EffortMismatchModal";
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from "../convex/_generated/api";
 import { useQuery, useMutation } from "convex/react";
 import { Id } from "../convex/_generated/dataModel";
-import { ImportStoriesPanel } from "../components/ImportStoriesPanel";
-import { ExportPanel } from '../components/ExportPanel';
 import { TopNavbar } from '../components/TopNavbar';
 import { Notification, NotificationType } from "../components/Notification";
-import { ShareProject } from "../components/ShareProject";
-import { BacklogManager } from '../components/BacklogManager';
 import { Story as ImportedStory } from '../types/index';
 import { StoryForm } from '../components/StoryForm';
 import { ClientSafeBanner } from '../components/badges/ClientSafeBanner';
 import { useClientSafe } from '../hooks/useClientSafe';
 import { useHotkey, HOTKEYS } from '../hooks/useHotkey';
+
+const ValuesMatrix = dynamic(() => import('@/components/ValuesMatrix').then((mod) => mod.ValuesMatrix), { ssr: false });
+const BacklogViewer = dynamic(() => import('@/components/BacklogViewer').then((mod) => mod.BacklogViewer), { ssr: false });
+const MetricsPanel = dynamic(() => import('@/components/MetricsPanel').then((mod) => mod.MetricsPanel), { ssr: false });
+const ScenarioManager = dynamic(() => import("@/components/ScenarioManager").then((mod) => mod.ScenarioManager), { ssr: false });
+const SettingsPanel = dynamic(() => import("../components/SettingsPanel").then((mod) => mod.SettingsPanel), { ssr: false });
+const ImportStoriesPanel = dynamic(() => import("../components/ImportStoriesPanel").then((mod) => mod.ImportStoriesPanel), { ssr: false });
+const ExportPanel = dynamic(() => import('../components/ExportPanel').then((mod) => mod.ExportPanel), { ssr: false });
+const ShareProject = dynamic(() => import("../components/ShareProject").then((mod) => mod.ShareProject), { ssr: false });
+const BacklogManager = dynamic(() => import('../components/BacklogManager').then((mod) => mod.BacklogManager), { ssr: false });
 
 // Matrix cell default value mappings
 const MATRIX_DEFAULTS = {

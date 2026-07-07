@@ -23,7 +23,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test --runInBand && CI=1 pnpm run test:e2e && pnpm run build:ci",
-    "build:ci": "cross-env NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret pnpm run build"
+    "build:ci": "cross-env NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret pnpm run build",
+    "perf:lighthouse": "node scripts/lighthouse-estimator.mjs",
+    "perf:lighthouse:ci": "cross-env NEXT_PUBLIC_E2E_AUTH_STUB=true NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA CLERK_SECRET_KEY=clerk_e2e_dummy_secret LIGHTHOUSE_URL=http://127.0.0.1:3102/projects LIGHTHOUSE_START_COMMAND=\"pnpm exec next start -p 3102\" node scripts/lighthouse-estimator.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.5.13",
@@ -49,6 +51,7 @@
     "@types/react": "^18.3.24",
     "@types/react-dom": "^18.3.7",
     "autoprefixer": "^10.4.21",
+    "chrome-launcher": "^1.2.1",
     "concurrently": "^8.2.2",
     "convex": "^1.27.3",
     "cross-env": "^7.0.3",
@@ -56,6 +59,7 @@
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.5.9",
     "jest": "^29.7.0",
+    "lighthouse": "^13.4.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "ts-jest": "^29.1.2",

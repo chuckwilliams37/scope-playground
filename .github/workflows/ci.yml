@@ -54,3 +54,6 @@ jobs:
 
       - name: Production build
         run: pnpm run build:ci
+
+      - name: Lighthouse budget
+        run: pnpm run perf:lighthouse:ci
