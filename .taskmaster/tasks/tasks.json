@@ -227,14 +227,15 @@
         "id": "5",
         "title": "Build estimator page with scenario A/B/C compare",
         "description": "Create /projects/[id]/estimate route with totals, profile switch, and side-by-side scenario compare.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "4"
         ],
         "priority": "high",
         "details": "Files: app/(authed)/projects/[id]/estimate/page.tsx, components/ScenarioCompare.tsx, lib/estimation/computeMetrics.ts. Story points: 22.",
         "testStrategy": "Select stories per scenario; compare totals; contingency and tax lines visible.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-07T03:52:05.645Z"
       },
       {
         "id": "6",
@@ -398,9 +399,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T03:48:45.261Z",
+      "lastModified": "2026-07-07T03:52:05.645Z",
       "taskCount": 17,
-      "completedCount": 6,
+      "completedCount": 7,
       "tags": [
         "master"
       ]
