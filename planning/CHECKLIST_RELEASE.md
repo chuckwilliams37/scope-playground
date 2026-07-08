@@ -122,7 +122,7 @@ Required before Go:
 - [ ] Smoke test: `https://ludumvitae.cloud` loads estimator/app entry
 - [ ] Smoke test: `https://ludumvitae.cloud/share/{slug}` loads read-only snapshot
 
-Current blocker: `ludumvitae.cloud` is attached to Vercel project `ludumvitae.com`, not `scope-playground`, based on Vercel project listing during this pass.
+Current target: `scope.ludumvitae.cloud` on Vercel project `scope-playground`. Apex `ludumvitae.cloud` must not be touched. Attempting to add the subdomain is currently blocked because the latest `scope-playground` production deployment failed; the deployment fails because Convex production env `CLERK_JWT_ISSUER_DOMAIN` is missing.
 
 ---
 
@@ -226,12 +226,14 @@ All local implementation and automated gates are green, but required production 
 
 ## Remaining production unblock steps
 
-1. Decide whether `ludumvitae.cloud` should move from Vercel project `ludumvitae.com` to `scope-playground`, or deploy this app to a different canonical domain.
-2. Add/verify production Clerk envs in the chosen Vercel project.
-3. Configure Clerk allowed origins, redirect URLs, and Convex JWT issuer for the production domain.
-4. Deploy current branch to Vercel and Convex production.
-5. If Stripe deposits are enabled, add Stripe envs and verify a signed webhook/test-card flow.
-6. Run live smoke tests:
+1. Keep apex `ludumvitae.cloud` untouched; use `scope.ludumvitae.cloud` as the immediate launch target.
+2. Set Convex production env `CLERK_JWT_ISSUER_DOMAIN` for deployment `youthful-capybara-843`.
+3. Add/verify production Clerk envs in Vercel project `scope-playground`.
+4. Configure Clerk allowed origins and redirect URLs for `https://scope.ludumvitae.cloud`.
+5. Deploy current branch to Vercel and Convex production.
+6. Add/verify `scope.ludumvitae.cloud` on the `scope-playground` Vercel project.
+7. If Stripe deposits are enabled, add Stripe envs and verify a signed webhook/test-card flow.
+8. Run live smoke tests:
    - homepage/app entry
    - sign-in/sign-up
    - project creation

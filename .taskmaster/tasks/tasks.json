@@ -311,7 +311,7 @@
         "id": "11",
         "title": "Vercel + Convex production deploy and domain",
         "description": "Configure ludumvitae.cloud on Vercel, Convex prod deploy, env vars, smoke tests.",
-        "status": "in-progress",
+        "status": "blocked",
         "dependencies": [
           "6",
           "8"
@@ -336,33 +336,36 @@
             "title": "Production Clerk + Convex auth smoke on chosen subdomain",
             "description": "DEPTH prompt stored in planning/depth/task-11-production-release-depth.md#task-112-depth--production-clerk--convex-auth-smoke-on-chosen-subdomain. Check env names/status only, never print secrets; verify or document blocker for Clerk/Convex production auth on chosen subdomain.",
             "details": "",
-            "status": "pending",
+            "status": "blocked",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-08T09:48:48.373Z"
           },
           {
             "id": 3,
             "title": "Optional Stripe test-mode deposit smoke",
             "description": "DEPTH prompt stored in planning/depth/task-11-production-release-depth.md#task-113-depth--optional-stripe-test-mode-deposit-smoke. Stripe is optional unless envs already exist; if absent, document setup steps and do not block v1.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-08T09:48:53.146Z"
           },
           {
             "id": 4,
             "title": "Final production UX smoke with Chuck principles",
             "description": "DEPTH prompt stored in planning/depth/task-11-production-release-depth.md#task-114-depth--final-production-ux-smoke-with-chuck-principles. Apply Chuck UX principles to live subdomain smoke and fix only release-blocking UX issues.",
             "details": "",
-            "status": "pending",
+            "status": "blocked",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-07-08T09:48:55.582Z"
           }
         ],
-        "updatedAt": "2026-07-08T09:45:20.266Z"
+        "updatedAt": "2026-07-08T09:48:57.993Z"
       },
       {
         "id": "12",
@@ -447,7 +450,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-08T09:45:20.266Z",
+      "lastModified": "2026-07-08T09:48:57.994Z",
       "taskCount": 17,
       "completedCount": 16,
       "tags": [
