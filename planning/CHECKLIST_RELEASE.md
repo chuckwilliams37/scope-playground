@@ -1,126 +1,204 @@
 # Scope Playground v1 — Release Checklist
 
-**Domain:** ludumvitae.cloud · **Stack:** Vercel + Convex + Clerk (+ optional Stripe)
+**Domain:** ludumvitae.cloud · **Stack:** Vercel + Convex + Clerk + optional Stripe
+
+**Current decision:** NO-GO for public production cutover.
+
+Reason: local implementation and automated quality gates are green, but production deployment is blocked because the target domain and required production secrets are not configured for this repo's Vercel project. See TaskMaster Task 11 and `planning/PROGRESS.md`.
+
+---
+
+## Local implementation status
+
+- [x] Clerk auth + Convex identity bridge implemented
+- [x] Organizations and org memberships implemented
+- [x] Project/story workspaces implemented
+- [x] Cost lines and estimation profiles implemented
+- [x] Scenario A/B/C comparison implemented
+- [x] Immutable snapshots and public share route implemented
+- [x] Legacy `/shared/[slug]` redirects to `/share/[slug]`
+- [x] CSV export includes stories, cost lines, scenario totals
+- [x] PDF export renders 20+ story proposal under budget in tests
+- [x] Public marketing page implemented at `/marketing`
+- [x] Public pricing page implemented at `/pricing`
+- [x] Three-click first value moment implemented at `/onboarding/value-moment`
+- [x] Stripe deposit checkout slice implemented locally/test-mode
+- [x] Stripe webhook parser and idempotent Convex payment update path implemented
+- [x] README, docs README, and `.env.example` aligned to current release state
+
+---
+
+## Automated evidence from latest release-gate pass
+
+Latest full gate passed locally:
+
+```bash
+pnpm run typecheck
+pnpm run lint
+pnpm run test --runInBand
+CI=1 pnpm run test:e2e
+pnpm run build:ci
+pnpm audit --prod --audit-level high
+git diff --check
+pnpm run perf:lighthouse:ci
+```
+
+Observed evidence:
+
+- Jest: 10 suites passed, 83 tests passed
+- Playwright: 10 tests passed
+- Build: Next production build passed with Convex codegen/typecheck
+- Audit: `pnpm audit --prod --audit-level high` exited 0; still reports 2 low + 3 moderate vulnerabilities
+- Lighthouse CI target: `http://127.0.0.1:3102/projects`
+  - Performance: 0.99
+  - Accessibility: 1.00
+  - Best Practices: 0.96
+  - SEO: 1.00
+  - FCP: ~757ms, threshold 2500ms
+  - TTI: ~2272ms, threshold 3000ms
+
+Known non-blocking local warnings:
+
+- Next.js warns that `middleware` convention is deprecated in favor of `proxy`.
+- E2E uses dummy Clerk values plus explicit auth stub; Clerk logs dev-key attribution warnings.
+- ESLint exits 0 with three existing warnings: two React hook dependency warnings in `app/page.tsx`, one anonymous default export warning in `convex/auth.config.ts`.
 
 ---
 
 ## Vercel
 
-- [ ] Project created and linked to `scope-playground-1` repo
-- [ ] Production branch set (e.g. `main`)
-- [ ] Build command: `npm run build` (runs `convex codegen && next build`)
-- [ ] Install command: `pnpm install` or `npm install` (align with lockfile — repo has `pnpm-lock.yaml`)
-- [ ] Node.js version ≥ 20 set in project settings
-- [ ] Environment variables added (see below)
-- [ ] Preview deployments enabled for PRs
-- [ ] Build succeeds without TypeScript errors
-- [ ] `vercel.json` reviewed (`maxDuration: 30` on app routes)
+- [x] Existing Vercel project discovered: `scope-playground`
+- [x] Repo linked locally to Vercel project `scope-playground`
+- [x] Local production build succeeds without TypeScript errors
+- [x] Install command should use pnpm because repo has `pnpm-lock.yaml`
+- [x] Build command should run `pnpm run build` (`convex codegen && next build`)
+- [ ] Production branch/env/project settings verified in Vercel UI
+- [ ] Preview deployments verified on PRs
+- [ ] `ludumvitae.cloud` assigned to this Vercel project
+- [ ] Live Vercel deployment smoke-tested
 
 ### Vercel Env Vars
 
-| Variable | Environment | Required |
-|----------|-------------|----------|
-| `NEXT_PUBLIC_CONVEX_URL` | Production, Preview | Yes |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production, Preview | Yes |
-| `CLERK_SECRET_KEY` | Production, Preview | Yes |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Production | Yes (`/sign-in`) |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Production | Yes (`/sign-up`) |
-| `STRIPE_SECRET_KEY` | Production | Optional |
-| `STRIPE_WEBHOOK_SECRET` | Production | Optional |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Production | Optional |
+Required before Go:
+
+| Variable | Environment | Status |
+|----------|-------------|--------|
+| `NEXT_PUBLIC_CONVEX_URL` | Production, Preview | present in Vercel env listing |
+| `CONVEX_DEPLOY_KEY` | Production, Preview | present in Vercel env listing |
+| `CONVEX_SITE_URL` | Production | present in Vercel env listing |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production, Preview | missing/blocking |
+| `CLERK_SECRET_KEY` | Production, Preview | missing/blocking |
+| `CLERK_JWT_ISSUER_DOMAIN` | Production, Preview | not verified/blocking |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Production | not verified/blocking |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Production | not verified/blocking |
+| `NEXT_PUBLIC_SITE_URL` | Production | not verified/blocking for Stripe redirects |
+| `STRIPE_SECRET_KEY` | Production | optional, not verified |
+| `STRIPE_WEBHOOK_SECRET` | Production | optional, not verified |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Production | optional, not verified |
 
 ---
 
 ## Convex
 
-- [ ] Production deployment created (`npx convex deploy` — **production only, after testing**)
-- [ ] `CONVEX_DEPLOY_KEY` added to Vercel for CI deploys
-- [ ] Schema migrated: `organizations`, `orgMembers`, `projects`, `projectStories`, `costLines`, `estimationProfiles`, `snapshots`
-- [ ] Data migration run: flat `stories` → `projectStories` (if existing prod data)
-- [ ] All public functions have `args` + `returns` validators
-- [ ] Auth checks on every mutation via custom functions
-- [ ] `npx convex dev` used during development (not deploy)
-- [ ] Cron jobs registered: snapshot cleanup, temp data cleanup
-- [ ] Convex env vars set: `CLERK_JWT_ISSUER_DOMAIN` (or equivalent per Clerk+Convex docs)
+- [x] Local Convex codegen/typecheck passes
+- [x] Schema includes users, organizations, orgMembers, projects, projectStories, costLines, estimationProfiles, snapshots, stripeEvents
+- [x] Public/internal no-arg functions covered by Convex args validators where lint enforces them
+- [x] Org-scoped project/story/cost-line/profile operations use custom auth/org wrappers
+- [x] Public snapshot lookup is read-only and excludes private org mutation access
+- [ ] Production Convex deploy completed and verified
+- [ ] Production Convex env `CLERK_JWT_ISSUER_DOMAIN` verified
+- [ ] Existing production data migration plan executed if any legacy data exists
 
 ---
 
-## Domain (ludumvitae.cloud)
+## Domain: ludumvitae.cloud
 
-- [ ] Domain added in Vercel → Project → Settings → Domains
-- [ ] Apex `ludumvitae.cloud` → Vercel A record (`76.76.21.21`) or CNAME flatten
-- [ ] `www.ludumvitae.cloud` → CNAME `cname.vercel-dns.com` (choose canonical: apex or www)
-- [ ] SSL certificate issued (automatic via Vercel)
-- [ ] Redirect non-canonical host to canonical (e.g. www → apex)
+- [ ] Domain added to the correct Vercel project for this app
+- [ ] Apex `ludumvitae.cloud` DNS verified
+- [ ] `www.ludumvitae.cloud` DNS/canonical redirect verified
+- [ ] SSL certificate issued
 - [ ] Clerk allowed origins updated with `https://ludumvitae.cloud`
 - [ ] Clerk redirect URLs configured for production domain
-- [ ] Smoke test: `https://ludumvitae.cloud` loads estimator
+- [ ] Smoke test: `https://ludumvitae.cloud` loads estimator/app entry
 - [ ] Smoke test: `https://ludumvitae.cloud/share/{slug}` loads read-only snapshot
+
+Current blocker: `ludumvitae.cloud` is attached to Vercel project `ludumvitae.com`, not `scope-playground`, based on Vercel project listing during this pass.
 
 ---
 
 ## Security
 
-- [ ] All mutations require authenticated user (`ctx.auth.getUserIdentity()`)
-- [ ] Org scoping enforced on every project/story/cost-line query
-- [ ] `/share/[snapshotId]` is **read-only** — no create/update/delete mutations callable from client
-- [ ] Snapshot slugs are unguessable (≥10 char alphanumeric)
-- [ ] Rate limiting on public snapshot views (Convex or Vercel middleware)
-- [ ] Client-safe redaction applied to all public snapshot payloads
-- [ ] No secrets in client bundle (Stripe secret server-only)
-- [ ] CORS / CSP headers reviewed for share pages
-- [ ] Deprecated `/shared/[slug]` CRUD path removed or gated
+- [x] Clerk middleware protects non-public app routes
+- [x] Public route allowlist is explicit: sign-in, sign-up, marketing, pricing, share, shared redirect
+- [x] Org scoping enforced on core project/story/cost-line/profile Convex APIs
+- [x] Snapshot payload redaction has automated tests
+- [x] `/share/[snapshotId]` is read-only in the public page
+- [x] Stripe secret usage is server-only in `lib/payments/stripe.ts` and API routes
+- [x] `.env.example` uses non-secret placeholders
+- [ ] Public snapshot rate limiting reviewed/implemented
+- [ ] Production CSP/CORS headers reviewed
+- [ ] Live client bundle checked against production envs for secret leakage
 
 ---
 
 ## Exports
 
-- [ ] CSV export includes stories, cost lines, scenario totals
-- [ ] CSV client-safe mode passes existing tests (`npm run test:clientsafe`)
-- [ ] PDF renders correctly for 20+ stories
-- [ ] PDF generation completes in **< 3 seconds** for 20-story proposal
-- [ ] PDF file size reasonable (< 2 MB per optimization guide)
-- [ ] Snapshot share page offers CSV + PDF download buttons
+- [x] CSV export includes stories, cost lines, scenario totals
+- [x] CSV client-safe tests pass
+- [x] PDF renders 20+ stories in automated test
+- [x] PDF generation completes under 3 seconds in automated test
+- [x] PDF test asserts file size under 2 MB
+- [x] Snapshot share page offers CSV + PDF download buttons
 
 ---
 
-## Stripe (Optional)
+## Stripe / Billing
 
-- [ ] Stripe account in test mode connected
-- [ ] `STRIPE_SECRET_KEY` and webhook secret in env
-- [ ] Checkout Session creates deposit for snapshot
-- [ ] Webhook `checkout.session.completed` updates snapshot/payment status
-- [ ] Test card `4242 4242 4242 4242` completes flow end-to-end
-- [ ] Stripe live keys swapped only at go-live
+- [x] Isolated Stripe helpers in `lib/payments/stripe.ts`
+- [x] Deposit checkout API route implemented at `/api/payments/deposit`
+- [x] Stripe webhook route implemented at `/api/webhooks/stripe`
+- [x] Webhook extracts `checkout.session.completed` paid deposits
+- [x] Convex mutation marks snapshot deposit paid
+- [x] `stripeEvents` table provides idempotent event processing
+- [x] Pricing page includes subscription CTA and deposit positioning
+- [ ] Real Stripe test-mode account/env connected in Vercel
+- [ ] Signed webhook tested with real Stripe CLI or dashboard event
+- [ ] Test card end-to-end checkout completed against live preview/production URL
+- [ ] Live keys swapped only at go-live
+
+Stripe remains optional for v1 launch, but production billing is not live-verified.
 
 ---
 
 ## Performance Go/No-Go
 
-- [ ] Lighthouse P75 **FCP < 2.5s** on `/projects/{id}/estimate`
-- [ ] Lighthouse P75 **TTI < 3.0s** on `/projects/{id}/estimate`
-- [ ] Lighthouse run on throttled mobile (Moto G4 / Slow 4G)
-- [ ] No single client bundle > 500 KB gzipped for estimator route
-- [ ] Playwright happy-path test passes in CI
+- [x] Lighthouse CI script implemented
+- [x] Lighthouse FCP budget passed locally (`~757ms < 2500ms`)
+- [x] Lighthouse TTI budget passed locally (`~2272ms < 3000ms`)
+- [x] Playwright happy-path tests pass locally/CI-script path
+- [ ] Real production Lighthouse run on final domain
+- [ ] Estimator route bundle budget reviewed on final production build
 
 ---
 
 ## CI / Quality Gate
 
-- [ ] `.github/workflows/ci.yml` runs lint + test + build on PR
-- [ ] `@convex-dev/eslint-plugin` enabled
-- [ ] `npm run test` passes (Jest)
-- [ ] No floating promises in Convex functions
-- [ ] `.env.example` documents all required keys
+- [x] `.github/workflows/ci.yml` runs lint, test, build, Playwright, and Lighthouse budget
+- [x] `.github/workflows/security.yml` exists for audit/security checks
+- [x] `@convex-dev/eslint-plugin` installed and enforcing args validators
+- [x] `pnpm run test --runInBand` passes
+- [x] `.env.example` documents required keys without real secrets
+- [ ] GitHub Actions run verified after pushing current local commits
 
 ---
 
 ## Documentation
 
-- [ ] `README.md` updated with setup, env, deploy steps
-- [ ] `docs/README.md` broken links fixed
-- [ ] `planning/` artifacts committed (FACTS, GAP, PLAN, SEED, CHECKLIST)
-- [ ] Taskmaster tasks reflect v1 backlog
+- [x] `README.md` updated with setup, env, verification, deployment notes
+- [x] `docs/README.md` current source links fixed
+- [x] `.env.example` updated
+- [x] `planning/` artifacts committed and maintained
+- [x] TaskMaster reflects v1 backlog status: 16 done, 1 blocked
 
 ---
 
@@ -128,24 +206,46 @@
 
 | Criterion | Required | Status |
 |-----------|----------|--------|
-| Auth + org scoping live | Yes | ⬜ |
-| Project CRUD with stories | Yes | ⬜ |
-| POINTS + T&M + REVSHARE profiles | Yes | ⬜ |
-| Scenario A/B/C compare | Yes | ⬜ |
-| Immutable snapshot + public share | Yes | ⬜ |
-| CSV + PDF export | Yes | ⬜ |
-| Lighthouse P75 FCP < 2.5s | Yes | ⬜ |
-| Lighthouse P75 TTI < 3s | Yes | ⬜ |
-| Stripe deposit | No (optional) | ⬜ |
-| ludumvitae.cloud SSL live | Yes | ⬜ |
+| Auth + org scoping implemented locally | Yes | ✅ |
+| Auth + org scoping live on production domain | Yes | ⬜ blocked |
+| Project CRUD with stories | Yes | ✅ |
+| POINTS + T&M + REVSHARE profiles | Yes | ✅ |
+| Scenario A/B/C compare | Yes | ✅ |
+| Immutable snapshot + public share | Yes | ✅ local, ⬜ production smoke blocked |
+| CSV + PDF export | Yes | ✅ |
+| Lighthouse FCP < 2.5s | Yes | ✅ local, ⬜ production run blocked |
+| Lighthouse TTI < 3s | Yes | ✅ local, ⬜ production run blocked |
+| Stripe deposit | No/optional | ✅ local/test-mode helpers, ⬜ live Stripe smoke not done |
+| ludumvitae.cloud SSL live | Yes | ⬜ blocked |
 
-**Go decision:** All "Yes" rows must be ✅. Optional Stripe can ship in v1.1.
+**Go decision:** NO-GO.
+
+All local implementation and automated gates are green, but required production rows are blocked by domain assignment and missing production Clerk/Stripe verification.
+
+---
+
+## Remaining production unblock steps
+
+1. Decide whether `ludumvitae.cloud` should move from Vercel project `ludumvitae.com` to `scope-playground`, or deploy this app to a different canonical domain.
+2. Add/verify production Clerk envs in the chosen Vercel project.
+3. Configure Clerk allowed origins, redirect URLs, and Convex JWT issuer for the production domain.
+4. Deploy current branch to Vercel and Convex production.
+5. If Stripe deposits are enabled, add Stripe envs and verify a signed webhook/test-card flow.
+6. Run live smoke tests:
+   - homepage/app entry
+   - sign-in/sign-up
+   - project creation
+   - estimate comparison
+   - snapshot share link
+   - CSV/PDF export
+   - Lighthouse on production route
+7. Update this checklist from NO-GO to GO only after those live checks pass.
 
 ---
 
 ## Rollback Plan
 
-1. Revert Vercel deployment to previous production build
-2. Convex: keep schema backward-compatible during migration window
-3. DNS: TTL ≤ 300s before cutover for fast rollback
-4. Snapshots are immutable — no rollback needed for shared proposals
+1. Revert Vercel deployment to previous production build.
+2. Keep Convex schema backward-compatible during migration window.
+3. Keep DNS TTL <= 300s before cutover for fast rollback.
+4. Snapshots are immutable; no rollback needed for existing shared proposal payloads.
