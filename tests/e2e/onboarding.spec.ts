@@ -12,6 +12,14 @@ test.describe("public onboarding and auth entry", () => {
     await expect(page.getByRole("link", { name: /create your first proposal/i })).toHaveAttribute("href", "/sign-up");
   });
 
+  test("pricing page presents subscription and deposit CTAs", async ({ page }) => {
+    await page.goto("/pricing");
+
+    await expect(page.getByRole("heading", { name: /pricing built around proposal trust/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /proposal deposit checkout/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /start with scope playground/i })).toHaveAttribute("href", "/sign-up");
+  });
+
   test("sign-in route gives a new user one clear auth action", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (message) => {

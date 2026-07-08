@@ -390,7 +390,7 @@
         "id": "17",
         "title": "Stripe billing and subscription/deposit integration",
         "description": "Expand existing optional Stripe deposit task into production billing readiness: checkout, webhook, customer/org mapping, pricing page CTA, and test-mode proof.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "6",
           "16"
@@ -399,14 +399,14 @@
         "details": "Integrate Stripe if not already complete. Files: lib/payments/stripe.ts, app/api/stripe/checkout/route.ts, app/api/webhooks/stripe/route.ts, convex billing fields/functions, pricing/funnel components. Support deposit checkout for proposals and leave room for subscription plans. Never expose secrets.",
         "testStrategy": "Use Stripe test mode; verify checkout session creation, webhook signature handling, idempotent event processing, and UI state after payment. Unit-test webhook parser/handlers where possible.",
         "subtasks": [],
-        "updatedAt": "2026-07-07T03:11:58Z"
+        "updatedAt": "2026-07-08T05:15:07.583Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-08T05:05:37.800Z",
+      "lastModified": "2026-07-08T05:15:07.583Z",
       "taskCount": 17,
-      "completedCount": 14,
+      "completedCount": 15,
       "tags": [
         "master"
       ]

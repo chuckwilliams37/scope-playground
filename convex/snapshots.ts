@@ -21,6 +21,7 @@ const snapshotReturn = v.object({
   depositAmountCents: v.optional(v.number()),
   depositCurrency: v.optional(v.string()),
   stripeCheckoutSessionId: v.optional(v.string()),
+  stripeEventId: v.optional(v.string()),
 });
 
 function slugify(value: string) {
@@ -112,22 +113,43 @@ export const markDepositPaid = mutation({
   args: {
     slug: v.string(),
     stripeCheckoutSessionId: v.string(),
+    stripeEventId: v.string(),
     amountTotal: v.number(),
     currency: v.string(),
   },
   returns: v.union(snapshotReturn, v.null()),
   handler: async (ctx, args) => {
+    const existingEvent = await ctx.db
+      .query("stripeEvents")
+      .withIndex("by_eventId", (q) => q.eq("eventId", args.stripeEventId))
+      .unique();
+    if (existingEvent) {
+      const existingSnapshot = await ctx.db
+        .query("snapshots")
+        .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+        .unique();
+      return existingSnapshot ?? null;
+    }
+
     const snapshot = await ctx.db
       .query("snapshots")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique();
     if (!snapshot) return null;
+    await ctx.db.insert("stripeEvents", {
+      eventId: args.stripeEventId,
+      type: "checkout.session.completed",
+      snapshotSlug: args.slug,
+      checkoutSessionId: args.stripeCheckoutSessionId,
+      processedAt: Date.now(),
+    });
     await ctx.db.patch(snapshot._id, {
       depositPaid: true,
       depositPaidAt: Date.now(),
       depositAmountCents: args.amountTotal,
       depositCurrency: args.currency,
       stripeCheckoutSessionId: args.stripeCheckoutSessionId,
+      stripeEventId: args.stripeEventId,
     });
     const updated = await ctx.db.get(snapshot._id);
     return updated ?? null;

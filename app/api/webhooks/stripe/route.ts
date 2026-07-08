@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
   await client.mutation(api.snapshots.markDepositPaid, {
     slug: deposit.snapshotSlug,
     stripeCheckoutSessionId: deposit.stripeCheckoutSessionId,
+    stripeEventId: deposit.stripeEventId ?? event.id,
     amountTotal: deposit.amountTotal,
     currency: deposit.currency,
   });

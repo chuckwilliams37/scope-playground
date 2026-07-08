@@ -21,6 +21,7 @@ describe("Stripe deposit checkout", () => {
   it("extracts paid snapshot deposit data from checkout.session.completed", () => {
     const deposit = extractCompletedDeposit({
       type: "checkout.session.completed",
+      id: "evt_test_123",
       data: {
         object: {
           id: "cs_test_123",
@@ -35,6 +36,7 @@ describe("Stripe deposit checkout", () => {
     expect(deposit).toEqual({
       snapshotSlug: "scope-demo-abc123",
       stripeCheckoutSessionId: "cs_test_123",
+      stripeEventId: "evt_test_123",
       amountTotal: 250000,
       currency: "usd",
     });

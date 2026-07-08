@@ -158,10 +158,21 @@ export default defineSchema({
     depositAmountCents: v.optional(v.number()),
     depositCurrency: v.optional(v.string()),
     stripeCheckoutSessionId: v.optional(v.string()),
+    stripeEventId: v.optional(v.string()),
   })
   .index("by_slug", ["slug"])
   .index("by_project", ["projectId"])
   .index("by_org", ["orgId"]),
+
+  stripeEvents: defineTable({
+    eventId: v.string(),
+    type: v.string(),
+    snapshotSlug: v.optional(v.string()),
+    checkoutSessionId: v.optional(v.string()),
+    processedAt: v.number(),
+  })
+  .index("by_eventId", ["eventId"])
+  .index("by_snapshotSlug", ["snapshotSlug"]),
 
   // Scenarios table - for saving/loading scope decisions
   scenarios: defineTable({

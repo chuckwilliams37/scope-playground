@@ -11,6 +11,7 @@ export type DepositCheckoutInput = {
 export type CompletedDeposit = {
   snapshotSlug: string;
   stripeCheckoutSessionId: string;
+  stripeEventId?: string;
   amountTotal: number;
   currency: string;
 };
@@ -91,6 +92,7 @@ export function extractCompletedDeposit(event: Pick<Stripe.Event, "type" | "data
   return {
     snapshotSlug,
     stripeCheckoutSessionId: session.id,
+    stripeEventId: event.id,
     amountTotal: session.amount_total,
     currency: session.currency,
   };
