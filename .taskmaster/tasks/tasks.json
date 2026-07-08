@@ -326,12 +326,13 @@
         "id": "12",
         "title": "Fix documentation drift and update README",
         "description": "Repair broken links in docs/README.md; add v1 setup and planning/ references.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [],
         "priority": "low",
         "details": "Files: docs/README.md, README.md, .env.example. Story points: 3.",
         "testStrategy": "All doc links resolve; README covers Convex dev, Clerk, deploy steps.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-08T05:17:21.283Z"
       },
       {
         "id": "13",
@@ -404,9 +405,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-08T05:15:07.583Z",
+      "lastModified": "2026-07-08T05:17:21.284Z",
       "taskCount": 17,
-      "completedCount": 15,
+      "completedCount": 16,
       "tags": [
         "master"
       ]

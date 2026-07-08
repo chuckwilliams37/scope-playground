@@ -1,25 +1,31 @@
 # scope-playground
 
-An interactive drag-and-drop interface for prioritizing features, estimating project effort, and collaboratively shaping MVP scope. Built for agencies, freelancers, and product teams who want to turn complex scope planning into a fast, visual, and client-friendly proposal workflow.
+Scope Playground turns messy scope conversations into client-safe proposal workspaces: projects, stories, estimate profiles, scenario comparisons, immutable share links, CSV/PDF exports, and optional Stripe deposit checkout.
 
-## v1 production target
+## Current v1 shape
 
-Scope Playground v1 is being built for `ludumvitae.cloud` with:
+Implemented locally and covered by automated gates:
 
-- Next.js 15 App Router
-- Convex backend
-- Clerk auth with magic-link capable sign-in/sign-up routes
-- Tailwind-only custom UI; no shadcn dependency
-- TaskMaster backlog in `.taskmaster/tasks/tasks.json`
-- DEPTH loop documented in `docs/DEPTH_METHOD.md`
+- Next.js 16 App Router
+- Clerk sign-in/sign-up with Convex auth bridge
+- Convex backend with org-scoped users, org members, projects, stories, estimates, snapshots, and payment status
+- Project/story workspaces under `/projects`
+- Scenario comparison under `/projects/[id]/estimate`
+- Public marketing/pricing pages: `/marketing`, `/pricing`
+- Public share routes: `/share/[snapshotId]`; legacy `/shared/[slug]` redirects
+- Client-safe snapshot redaction, CSV export, PDF export, and deposit CTA
+- Playwright E2E, Jest unit tests, ESLint, Convex codegen/typecheck, prod audit, and Lighthouse budget scripts
 
-Source-of-truth planning files live in `planning/`:
+Production Go/No-Go remains tracked in `planning/CHECKLIST_RELEASE.md`. At the time of this README update, production deployment is blocked on real Vercel/Clerk/Stripe/domain configuration, not local code gates.
 
-- `planning/FACTS.json`
-- `planning/GAP_ANALYSIS.md`
-- `planning/IMPLEMENTATION_PLAN.md`
-- `planning/SEED_DATA.json`
-- `planning/CHECKLIST_RELEASE.md`
+## Source of truth
+
+- TaskMaster: `.taskmaster/tasks/tasks.json`
+- Release checklist: `planning/CHECKLIST_RELEASE.md`
+- Implementation plan: `planning/IMPLEMENTATION_PLAN.md`
+- Repo facts: `planning/FACTS.json`
+- Progress ledger: `planning/PROGRESS.md`
+- DEPTH method: `docs/DEPTH_METHOD.md`
 
 ## Local setup
 
@@ -28,21 +34,32 @@ pnpm install
 cp .env.example .env.local
 ```
 
-Fill `.env.local` with real Convex and Clerk values:
+Fill `.env.local` with real values. Do not commit secrets.
+
+Required for normal local app work:
 
 ```bash
 NEXT_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
 CONVEX_DEPLOYMENT=dev:your-deployment
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=<your-clerk-secret-key>
 CLERK_JWT_ISSUER_DOMAIN=https://your-clerk-subdomain.clerk.accounts.dev
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-clerk-publishable-key
+CLERK_SECRET_KEY=your-clerk-secret-key
 NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
 NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
 ```
 
-Convex uses `convex/auth.config.ts` and expects Clerk JWTs with `applicationID: "convex"`. Configure the matching Clerk JWT template / issuer in the Convex dashboard before production smoke testing.
+Optional for Stripe deposit/billing flows:
+
+```bash
+STRIPE_SECRET_KEY=your-stripe-secret-key
+STRIPE_WEBHOOK_SECRET=your-stripe-webhook-secret
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your-stripe-publishable-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Convex auth uses `convex/auth.config.ts` and expects Clerk JWTs with `applicationID: "convex"`. Configure the matching Clerk JWT template/issuer before production smoke testing.
 
 ## Development
 
@@ -50,29 +67,55 @@ Convex uses `convex/auth.config.ts` and expects Clerk JWTs with `applicationID: 
 pnpm run dev
 ```
 
-This runs Next.js and Convex together. During focused backend work, run Convex code generation directly:
+This runs Next.js and Convex together. For focused backend/type work:
 
 ```bash
 pnpm exec convex codegen
+pnpm run typecheck
 ```
 
 ## Verification
 
-Fast local verification currently used by agents:
+Fast full local release gate used by agents:
 
 ```bash
-pnpm exec tsc --noEmit
-NEXT_PUBLIC_CONVEX_URL=https://bright-panda-123.convex.cloud NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_dummy pnpm run build
-pnpm run test
+pnpm run typecheck
+pnpm run lint
+pnpm run test --runInBand
+CI=1 pnpm run test:e2e
+pnpm run build:ci
+pnpm audit --prod --audit-level high
+git diff --check
+pnpm run perf:lighthouse:ci
 ```
 
-`pnpm run lint` is still a known follow-up item: the repo script uses deprecated `next lint` and prompts for config. Task 8/9 should replace it with a committed ESLint CLI configuration and Convex ESLint rules.
+Current known non-blocking warnings:
 
-## Auth routes
+- Next.js warns that the `middleware` file convention is deprecated in favor of `proxy`.
+- E2E uses explicit dummy Clerk values plus `NEXT_PUBLIC_E2E_AUTH_STUB=true`; Clerk logs development-key attribution warnings, but the E2E path is stub-gated.
+- `pnpm audit --prod --audit-level high` exits 0 while still reporting low/moderate vulnerabilities.
+- Lighthouse budget currently targets `/projects` with the E2E auth stub.
 
-- `/sign-in` — Clerk sign-in
-- `/sign-up` — Clerk sign-up
-- `/share/*` and legacy `/shared/*` remain public for proposal links
-- Other app routes are protected by `middleware.ts`
+## Auth and public routes
 
-Signed-in users are provisioned through `components/AuthProvisioner.tsx`, which calls `convex/users.upsertMe` and stores users by Clerk subject (`users.by_clerkId`).
+Public routes are configured in `middleware.ts`:
+
+- `/sign-in/*`
+- `/sign-up/*`
+- `/marketing/*`
+- `/pricing/*`
+- `/share/*`
+- `/shared/*`
+
+Other app routes are protected. Signed-in users are provisioned through `components/AuthProvisioner.tsx`, which calls Convex user/org provisioning functions.
+
+## Deployment notes
+
+Production requires Vercel/Convex/Clerk/Stripe envs to be set outside the repo:
+
+- Convex production URL and deploy key
+- Clerk publishable key, secret key, issuer/JWT template, and allowed redirects/origins
+- Stripe secret key and webhook secret if deposits/billing are enabled
+- Target domain ownership/assignment in Vercel
+
+Do not mark `planning/CHECKLIST_RELEASE.md` as Go until live production smoke tests pass for auth, project creation, estimate/snapshot/share, exports, deposit webhook if enabled, and domain/SSL.

@@ -1,47 +1,38 @@
 # Scope Playground Documentation
 
-## 📁 Directory Structure
+This directory contains supporting docs for the current Scope Playground v1 release gate plus historical implementation notes.
 
-- **[implementation/](implementation/)** - Completed implementations and what changed
-- **[analysis/](analysis/)** - Problem analysis and solution exploration  
-- **[guides/](guides/)** - Step-by-step guides and verification procedures
-- **[quick-reference/](quick-reference/)** - Quick fixes and summaries
+## Current release sources
 
-## 🚀 Quick Links
+Use these first when checking current scope, status, and release readiness:
 
-### Recent Implementations
-- [Final Summary](implementation/final-summary.md) - Complete overview of all changes (Oct 15, 2025)
-- [Billable Hours](implementation/billable-hours.md) - Hours reconciliation fix
-- [Pricing Display](implementation/pricing-display.md) - Dual pricing model (client/internal)
-- [PDF Optimization](guides/pdf-optimization-guide.md) - File size reduction (70-80%)
+- [README](../README.md) - local setup, routes, verification, deployment notes
+- [DEPTH Method](DEPTH_METHOD.md) - execution/review framework
+- [FACTS.json](../planning/FACTS.json) - machine-readable repo inventory
+- [IMPLEMENTATION_PLAN.md](../planning/IMPLEMENTATION_PLAN.md) - implementation plan and file map
+- [CHECKLIST_RELEASE.md](../planning/CHECKLIST_RELEASE.md) - production Go/No-Go checklist
+- [PROGRESS.md](../planning/PROGRESS.md) - dated progress and blocker ledger
+- [SEED_DATA.json](../planning/SEED_DATA.json) - estimation profile/project fixtures
+- TaskMaster source: `../.taskmaster/tasks/tasks.json`
 
-### Common Tasks
-- [Quick Fixes](quick-reference/quick-fixes.md) - Fast reference for recent fixes
-- [Hours Reconciliation](guides/hours-reconciliation.md) - Understanding the hours calculation
-- [ClickUp Conversion](../scripts/docs/clickup-conversion.md) - Converting ClickUp exports to JSON
+## Current v1 feature areas
 
-### Problem Analysis
-- [Hours Incentive Issue](analysis/hours-incentive.md) - Perverse incentive problem & solution
-- [Pricing Model](analysis/pricing-model.md) - Pricing structure analysis
+- Clerk + Convex auth and user provisioning
+- Organizations and memberships
+- Project and story workspaces
+- Estimation profiles and cost lines
+- Scenario comparison
+- Immutable public snapshots
+- CSV/PDF exports
+- Public marketing and pricing pages
+- Optional Stripe deposit checkout/webhook plumbing
+- CI, Playwright, Jest, audit, and Lighthouse verification gates
 
-## 📝 Documentation Types
+## Directory structure
 
-### Implementation Docs
-Document completed features, what changed, and why. Includes code examples and migration notes.
+- [implementation/](implementation/) - implementation notes and historical changes
+- [analysis/](analysis/) - problem analysis and solution exploration
+- [guides/](guides/) - procedures and how-tos
+- [quick-reference/](quick-reference/) - compact references and fixes
 
-### Analysis Docs
-Deep dives into problems, root cause analysis, and solution exploration. Includes comparisons and recommendations.
-
-### Guides
-Step-by-step instructions, verification procedures, and how-tos. Practical documentation for common tasks.
-
-### Quick Reference
-Summaries, cheat sheets, and quick fixes. Fast access to key information.
-
-### Launch Planning (v1)
-- [DEPTH Method](DEPTH_METHOD.md) - Prompt writing framework (Define, Establish, Provide, Task, Human feedback)
-- [FACTS.json](../planning/FACTS.json) - Machine-readable repo inventory
-- [GAP_ANALYSIS.md](../planning/GAP_ANALYSIS.md) - v1 feature gaps
-- [IMPLEMENTATION_PLAN.md](../planning/IMPLEMENTATION_PLAN.md) - File-by-file tasks (144 pts)
-- [SEED_DATA.json](../planning/SEED_DATA.json) - Estimation profile and project fixtures
-- [CHECKLIST_RELEASE.md](../planning/CHECKLIST_RELEASE.md) - Vercel + Convex + domain go-live
+Some older docs describe pre-release implementation history. Treat code, TaskMaster, `planning/CHECKLIST_RELEASE.md`, and the root README as current truth when they disagree with older notes.
