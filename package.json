@@ -43,6 +43,7 @@
     "stripe": "^14.25.0"
   },
   "devDependencies": {
+    "@convex-dev/eslint-plugin": "^2.0.0",
     "@jest/globals": "^30.4.1",
     "@playwright/test": "^1.61.1",
     "@types/jest": "^29.5.12",

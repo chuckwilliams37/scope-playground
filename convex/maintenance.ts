@@ -4,6 +4,8 @@ import { Id } from "./_generated/dataModel";
 
 // Clean up temporary data (imported but not saved/shared)
 export const cleanupTemporaryData = internalMutation({
+  args: {},
+  returns: v.object({ deletedCount: v.number(), timestamp: v.number() }),
   handler: async (ctx) => {
     const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000; // 24 hours ago
     
@@ -34,6 +36,8 @@ export const cleanupTemporaryData = internalMutation({
 
 // Reset FREE tier to static set
 export const resetFreeTier = internalMutation({
+  args: {},
+  returns: v.object({ resetCount: v.number(), timestamp: v.number() }),
   handler: async (ctx) => {
     // Define our standard business values according to user's standardized terminology
     const standardBusinessValues = ["Critical", "Important", "Nice to Have"];
@@ -124,6 +128,8 @@ export const resetFreeTier = internalMutation({
 
 // Display warning for temporary data
 export const getDataExpiryWarning = query({
+  args: {},
+  returns: v.object({ message: v.string(), type: v.string(), expiryHours: v.number() }),
   handler: async (ctx) => {
     return {
       message: "Imported data is temporary and will be deleted after 24 hours unless shared or saved. To keep your data, please share your project or upgrade to a paid plan.",

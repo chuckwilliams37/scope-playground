@@ -283,14 +283,15 @@
         "id": "9",
         "title": "Add Convex ESLint plugin and fix auth validators",
         "description": "Enable @convex-dev/eslint-plugin; add args/returns validators to all public Convex functions.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "1"
         ],
         "priority": "medium",
         "details": "Files: eslint.config.mjs, all convex/*.ts. Story points: 8.",
         "testStrategy": "npm run lint passes with zero Convex rule violations.",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-07-08T05:00:02.993Z"
       },
       {
         "id": "10",
@@ -403,9 +404,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-07T14:47:16.289Z",
+      "lastModified": "2026-07-08T05:00:02.994Z",
       "taskCount": 17,
-      "completedCount": 12,
+      "completedCount": 13,
       "tags": [
         "master"
       ]

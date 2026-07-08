@@ -1,6 +1,9 @@
+import { v } from "convex/values";
 import { mutation } from "./_generated/server";
 
 export const seedStories = mutation({
+  args: {},
+  returns: v.object({ status: v.string(), count: v.number() }),
   async handler({ db }, { }) {
     const existingStories = await db.query("stories").collect();
     

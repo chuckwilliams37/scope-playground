@@ -1,4 +1,5 @@
 import { cronJobs } from "convex/server";
+import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery } from "./_generated/server";
 
@@ -28,6 +29,8 @@ crons.weekly(
 
 // Track temporary stories and import data
 export const cleanupTemporaryData = internalMutation({
+  args: {},
+  returns: v.object({ deletedTemporaryStories: v.number(), deletedInactiveProjects: v.number() }),
   handler: async (ctx) => {
     const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000; // 24 hours ago
     
@@ -84,6 +87,8 @@ export const cleanupTemporaryData = internalMutation({
 
 // Reset FREE tier to static set
 export const resetFreeTier = internalMutation({
+  args: {},
+  returns: v.object({ success: v.boolean(), message: v.string() }),
   handler: async (ctx) => {
     // Standard set of FREE tier stories
     const standardStories = [
