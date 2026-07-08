@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { buildSnapshotCsv, downloadCsv } from "@/lib/export/csv";
 import { buildSnapshotPdf } from "@/lib/export/pdf";
 import type { SnapshotExportPayload } from "@/lib/export/types";
+import { DepositButton } from "@/components/DepositButton";
 
 type SnapshotPayload = SnapshotExportPayload;
 
@@ -18,6 +19,8 @@ export default function SnapshotSharePage() {
   const params = useParams<{ snapshotId: string }>();
   const snapshot = useQuery(api.snapshots.getBySlug, { slug: params.snapshotId });
   const payload = snapshot ? JSON.parse(snapshot.payload) as SnapshotPayload : null;
+  const recommendedScenario = payload?.scenarios.find((scenario) => scenario.key === "B") ?? payload?.scenarios[0];
+  const depositAmountCents = Math.max(50000, Math.round(((recommendedScenario?.estimate.totalAmount ?? 5000) * 0.1) * 100));
 
   const downloadPdf = () => {
     if (!payload) return;
@@ -122,6 +125,14 @@ export default function SnapshotSharePage() {
                 <p className="font-bold text-slate-950">{money(line.amount)}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-6">
+            <DepositButton
+              snapshotSlug={snapshot.slug}
+              snapshotName={payload.project.name}
+              amountCents={depositAmountCents}
+              depositPaid={snapshot.depositPaid}
+            />
           </div>
           <p className="mt-6 text-xs text-slate-500">Read-only immutable snapshot created {new Date(payload.createdAt).toLocaleDateString()}.</p>
         </aside>

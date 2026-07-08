@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { orgMutation } from "./lib/customFunctions";
 import { buildSnapshotPayload, assertClientSafeSnapshot } from "../lib/snapshots/redactSnapshot";
 
@@ -16,6 +16,11 @@ const snapshotReturn = v.object({
   payloadHash: v.string(),
   isPublic: v.boolean(),
   expiresAt: v.optional(v.number()),
+  depositPaid: v.optional(v.boolean()),
+  depositPaidAt: v.optional(v.number()),
+  depositAmountCents: v.optional(v.number()),
+  depositCurrency: v.optional(v.string()),
+  stripeCheckoutSessionId: v.optional(v.string()),
 });
 
 function slugify(value: string) {
@@ -81,6 +86,7 @@ export const createSnapshot = orgMutation({
       payloadHash: hashString(payloadString),
       isPublic: args.isPublic ?? true,
       expiresAt: args.expiresAt,
+      depositPaid: false,
     });
     const snapshot = await ctx.db.get(snapshotId);
     if (!snapshot) throw new Error("Failed to create snapshot");
@@ -99,5 +105,31 @@ export const getBySlug = query({
     if (!snapshot || !snapshot.isPublic) return null;
     if (snapshot.expiresAt && snapshot.expiresAt < Date.now()) return null;
     return snapshot;
+  },
+});
+
+export const markDepositPaid = mutation({
+  args: {
+    slug: v.string(),
+    stripeCheckoutSessionId: v.string(),
+    amountTotal: v.number(),
+    currency: v.string(),
+  },
+  returns: v.union(snapshotReturn, v.null()),
+  handler: async (ctx, args) => {
+    const snapshot = await ctx.db
+      .query("snapshots")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+    if (!snapshot) return null;
+    await ctx.db.patch(snapshot._id, {
+      depositPaid: true,
+      depositPaidAt: Date.now(),
+      depositAmountCents: args.amountTotal,
+      depositCurrency: args.currency,
+      stripeCheckoutSessionId: args.stripeCheckoutSessionId,
+    });
+    const updated = await ctx.db.get(snapshot._id);
+    return updated ?? null;
   },
 });

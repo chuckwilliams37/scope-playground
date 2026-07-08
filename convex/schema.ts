@@ -153,6 +153,11 @@ export default defineSchema({
     payloadHash: v.string(),
     isPublic: v.boolean(),
     expiresAt: v.optional(v.number()),
+    depositPaid: v.optional(v.boolean()),
+    depositPaidAt: v.optional(v.number()),
+    depositAmountCents: v.optional(v.number()),
+    depositCurrency: v.optional(v.string()),
+    stripeCheckoutSessionId: v.optional(v.string()),
   })
   .index("by_slug", ["slug"])
   .index("by_project", ["projectId"])

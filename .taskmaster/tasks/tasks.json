@@ -297,7 +297,7 @@
         "id": "10",
         "title": "Stripe deposit checkout (optional v1)",
         "description": "Isolate Stripe in lib/payments/stripe.ts with Checkout Session and webhook handler.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "6"
         ],
@@ -305,7 +305,7 @@
         "details": "Files: lib/payments/stripe.ts, app/api/webhooks/stripe/route.ts, components/DepositButton.tsx. Story points: 8. Superseded/expanded by Task 17 for production billing readiness; keep this as deposit-specific implementation slice.",
         "testStrategy": "Stripe test mode checkout completes; webhook marks snapshot depositPaid.",
         "subtasks": [],
-        "updatedAt": "2026-07-07T03:11:58Z"
+        "updatedAt": "2026-07-08T05:05:37.799Z"
       },
       {
         "id": "11",
@@ -404,9 +404,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-08T05:00:02.994Z",
+      "lastModified": "2026-07-08T05:05:37.800Z",
       "taskCount": 17,
-      "completedCount": 13,
+      "completedCount": 14,
       "tags": [
         "master"
       ]
