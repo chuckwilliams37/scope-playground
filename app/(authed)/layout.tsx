@@ -1,3 +1,4 @@
+import { UserButton } from "@clerk/nextjs";
 import { OrgProvider, OrgSwitcher } from "@/components/OrgSwitcher";
 
 export default function AuthedLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +13,10 @@ export default function AuthedLayout({ children }: { children: React.ReactNode }
               </p>
               <h1 className="text-lg font-bold text-slate-950">Proposal workspace</h1>
             </div>
-            <OrgSwitcher />
+            <div className="flex items-center gap-4">
+              <OrgSwitcher />
+              <UserButton />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
