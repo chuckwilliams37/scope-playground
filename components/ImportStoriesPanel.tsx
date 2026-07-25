@@ -1,6 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '../convex/_generated/api';
+import {
+  validateStoriesFile,
+  formatValidationErrors,
+  type StoriesFileValidation,
+} from '../utils/import/validateStories';
 
 type ImportStoriesPanelProps = {
   onImportComplete: (importedStories: number, positions?: Record<string, any>) => void;
@@ -15,6 +20,7 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
   const [copySuccess, setCopySuccess] = useState(false);
   const [importResults, setImportResults] = useState<any>(null);
   const [updatePositions, setUpdatePositions] = useState(true);
+  const [validation, setValidation] = useState<StoriesFileValidation | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Convex mutation for importing stories
@@ -95,12 +101,14 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
     if (!file) {
       setFileSelected(false);
       setPreview(null);
+      setValidation(null);
       return;
     }
     
     setFileSelected(true);
     setError(null);
     setImportResults(null);
+    setValidation(null);
     
     // Parse and preview the file
     const reader = new FileReader();
@@ -109,22 +117,39 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
         const content = event.target?.result as string;
         const jsonData = JSON.parse(content);
         
-        // Validate the JSON structure
-        if (!jsonData.stories || !Array.isArray(jsonData.stories)) {
-          throw new Error('Invalid file format. The file must contain a "stories" array.');
+        // Run field-level validation on the uploaded payload.
+        const result = validateStoriesFile(jsonData);
+        setValidation(result);
+
+        if (result.fileError) {
+          setError(result.fileError);
+          setFileSelected(false);
+          setPreview(null);
+          return;
         }
         
-        // Show a preview of the first few stories
-        setPreview(jsonData.stories.slice(0, 3));
+        // Show a preview of the first few stories from the validated payload.
+        setPreview(result.stories.slice(0, 3));
+
+        if (!result.valid) {
+          setError(
+            `Validation failed for ${result.errors.length} field${result.errors.length === 1 ? '' : 's'} ` +
+            `across ${result.totalCount} ${result.totalCount === 1 ? 'story' : 'stories'}. ` +
+            `See details below and fix the file before importing.`
+          );
+          setFileSelected(false);
+        }
       } catch (err) {
         setError(`Error parsing file: ${err instanceof Error ? err.message : String(err)}`);
         setFileSelected(false);
+        setValidation(null);
       }
     };
     
     reader.onerror = () => {
       setError('Error reading file');
       setFileSelected(false);
+      setValidation(null);
     };
     
     reader.readAsText(file);
@@ -144,33 +169,28 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
       const content = await file.text();
       const jsonData = JSON.parse(content);
       
-      // Import stories via Convex without the updatePositions parameter
-      const result = await importStories({ 
-        stories: jsonData.stories.map((story: any) => ({
-          id: story.id,
-          title: story.title,
-          userStory: story.userStory || '',
-          businessValue: story.businessValue,
-          category: story.category || 'Imported',
-          points: story.points || story.storyPoints || 0,
-          isPublic: story.isPublic !== undefined ? story.isPublic : true,
-          sharedWithClients: story.sharedWithClients || [],
-          notes: story.notes || '',
-          acceptanceCriteria: story.acceptanceCriteria || [],
-          position: story.position ? {
-            value: story.position.value,
-            effort: story.position.effort,
-            rank: story.position.rank || 0
-          } : undefined
-        }))
-      });
+      // Re-validate before submission — the file may have been swapped or the
+      // user may have bypassed the preview state.
+      const result = validateStoriesFile(jsonData);
+      setValidation(result);
+      if (!result.valid) {
+        setError(
+          result.fileError ??
+          `Cannot import: ${result.errors.length} validation error${result.errors.length === 1 ? '' : 's'} found. Fix the file and try again.`
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      // Import stories via Convex using the normalised payload from the validator.
+      const importResult = await importStories({ stories: result.stories });
       
       // Show results
-      setImportResults(result);
+      setImportResults(importResult);
       
       // If there are no errors, report success and close
-      if (!result.errors || result.errors.length === 0) {
-        onImportComplete(result.success, result.positions);
+      if (!importResult.errors || importResult.errors.length === 0) {
+        onImportComplete(importResult.success, importResult.positions);
         setTimeout(() => onClose(), 2000);
       } else {
         setIsLoading(false);
@@ -267,6 +287,24 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
         </div>
       )}
       
+      {validation && !validation.valid && validation.errors.length > 0 && (
+        <div className="p-4 mb-4 text-sm bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="font-medium text-amber-800 mb-2">
+            Validation errors ({validation.errors.length})
+          </div>
+          <ul className="list-disc list-inside space-y-1 text-amber-700 max-h-48 overflow-y-auto">
+            {formatValidationErrors(validation.errors).map((line, i) => (
+              <li key={i} className="text-xs">{line}</li>
+            ))}
+          </ul>
+          {validation.errors.length > 20 && (
+            <div className="text-xs text-amber-600 mt-2">
+              … and {validation.errors.length - 20} more
+            </div>
+          )}
+        </div>
+      )}
+
       {importResults && (
         <div className="mt-4">
           <div className="text-lg font-medium">Import Results</div>
@@ -297,7 +335,8 @@ export function ImportStoriesPanel({ onImportComplete, onClose }: ImportStoriesP
             <pre className="text-xs">{JSON.stringify(preview, null, 2)}</pre>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Showing preview of first 3 stories (out of {preview.length}).
+            Showing preview of first {preview.length} {preview.length === 1 ? 'story' : 'stories'}
+            {validation ? ` (out of ${validation.totalCount} total)` : ''}.
           </p>
         </div>
       )}
